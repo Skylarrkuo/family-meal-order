@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}管理设置 - 家庭点餐{% endblock %}
+{% block nav_title %}管理设置{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <!-- 家庭成员管理 -->
+    <section class="admin-section">
+        <h3>家庭成员</h3>
+        <div class="add-form">
+            <div class="form-row">
+                <input type="text" id="new-member-name" placeholder="成员昵称" maxlength="50">
+            </div>
+            <div class="form-row">
+                <input type="text" id="new-member-openid" placeholder="微信OpenID（用于接收通知）" maxlength="100">
+            </div>
+            <div class="form-row">
+                <button class="btn-primary" onclick="addMember()">添加</button>
+            </div>
+        </div>
+        <div class="member-list">
+            {% for m in members %}
+            <div class="member-row" id="member-{{ m.id }}" data-id="{{ m.id }}" data-name="{{ m.name }}" data-openid="{{ m.wechat_open_id or '' }}" data-notify="{{ m.notify }}">
+                <div class="member-info">
+                    <span class="member-name">{{ m.name }}</span>
+                    <span class="member-openid">{{ m.wechat_open_id or '未绑定' }}</span>
+                </div>
+                <label class="toggle-label">
+                    <input type="checkbox" {% if m.notify %}checked{% endif %}
+                           onchange="toggleNotify({{ m.id }}, this.checked)">
+                    通知
+                </label>
+                <button class="btn-sm btn-warn" onclick="editMember(this)">编辑</button>
+                <button class="btn-sm btn-danger" onclick="deleteMember({{ m.id }})">删除</button>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- 温馨寄语管理 -->
+    <section class="admin-section">
+        <h3>温馨寄语</h3>
+        <p class="hint">内置 16 条 + 自定义，每次推送随机选一条</p>
+        <div class="add-form">
+            <div class="form-row inline">
+                <input type="text" id="new-tail" placeholder="输入自定义寄语..." maxlength="100">
+                <button class="btn-primary" onclick="addTail()">添加</button>
+            </div>
+        </div>
+        <div class="tail-list">
+            {% for t in tails %}
+            <div class="tail-row" id="tail-{{ t.id }}">
+                <span class="tail-content {% if not t.enabled %}disabled{% endif %}">{{ t.content }}</span>
+                <div class="tail-actions">
+                    <button class="btn-sm {% if t.enabled %}btn-warn{% else %}btn-ok{% endif %}"
+                            onclick="toggleTail({{ t.id }}, {{ 'false' if t.enabled else 'true' }})">
+                        {{ '禁用' if t.enabled else '启用' }}
+                    </button>
+                    <button class="btn-sm btn-danger" onclick="deleteTail({{ t.id }})">删除</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function addMember() {
+    const name = document.getElementById('new-member-name').value.trim();
+    const openid = document.getElementById('new-member-openid').value.trim();
+    if (!name) { showToast('请输入昵称', 'error'); return; }
+
+    fetch('/api/members', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, wechat_open_id: openid, notify: true})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) location.reload();
+        else showToast(data.error || '添加失败', 'error');
+    });
+}
+
+function editMember(btn) {
+    const row = btn.closest('.member-row');
+    const id = row.dataset.id;
+    const name = row.dataset.name;
+    const openid = row.dataset.openid;
+    const checked = row.querySelector('input[type=checkbox]').checked;
+    row.innerHTML = `
+        <div class="member-info" style="flex:1">
+            <input type="text" class="edit-input" id="edit-name-${id}" value="${name}" placeholder="昵称" maxlength="50">
+            <input type="text" class="edit-input" id="edit-openid-${id}" value="${openid}" placeholder="微信OpenID" maxlength="100" style="margin-top:6px">
+        </div>
+        <label class="toggle-label">
+            <input type="checkbox" ${checked ? 'checked' : ''}
+                   onchange="toggleNotify(${id}, this.checked)">
+            通知
+        </label>
+        <button class="btn-sm btn-ok" onclick="saveMember(${id})">保存</button>
+        <button class="btn-sm" onclick="location.reload()">取消</button>
+    `;
+}
+
+function saveMember(id) {
+    const name = document.getElementById('edit-name-' + id).value.trim();
+    const openid = document.getElementById('edit-openid-' + id).value.trim();
+    if (!name) { showToast('请输入昵称', 'error'); return; }
+
+    fetch('/api/members/' + id, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, wechat_open_id: openid})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showToast('已保存', 'success');
+            setTimeout(() => location.reload(), 500);
+        } else {
+            showToast(data.error || '保存失败', 'error');
+        }
+    });
+}
+
+function toggleNotify(id, notify) {
+    fetch('/api/members/' + id, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({notify})
+    });
+}
+
+async function deleteMember(id) {
+    if (!await showConfirm('确定删除该成员？')) return;
+    fetch('/api/members/' + id, {method: 'DELETE'})
+    .then(() => {
+        const el = document.getElementById('member-' + id);
+        if (el) el.remove();
+        showToast('已删除', 'success');
+    });
+}
+
+function addTail() {
+    const content = document.getElementById('new-tail').value.trim();
+    if (!content) { showToast('请输入寄语内容', 'error'); return; }
+
+    fetch('/api/tails', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({content})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) location.reload();
+        else showToast(data.error || '添加失败', 'error');
+    });
+}
+
+function toggleTail(id, enabled) {
+    fetch('/api/tails/' + id, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({enabled})
+    }).then(() => location.reload());
+}
+
+async function deleteTail(id) {
+    if (!await showConfirm('确定删除？')) return;
+    fetch('/api/tails/' + id, {method: 'DELETE'})
+    .then(() => {
+        const el = document.getElementById('tail-' + id);
+        if (el) el.remove();
+        showToast('已删除', 'success');
+    });
+}
+</script>
+{% endblock %}

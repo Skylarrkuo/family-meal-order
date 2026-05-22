@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#F9A825">
+    <title>{% block title %}家庭点餐{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-title">{% block nav_title %}{% endblock %}</div>
+    </nav>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <nav class="tab-bar">
+        <a href="/" class="tab-item {% if request.path == '/' %}active{% endif %}">
+            <span class="tab-icon"> </span>
+            <span class="tab-label">点餐</span>
+        </a>
+        <a href="/summary" class="tab-item {% if request.path == '/summary' %}active{% endif %}">
+            <span class="tab-icon"> </span>
+            <span class="tab-label">汇总</span>
+        </a>
+        <a href="/menu" class="tab-item {% if request.path == '/menu' %}active{% endif %}">
+            <span class="tab-icon"> </span>
+            <span class="tab-label">菜单</span>
+        </a>
+        <a href="/history" class="tab-item {% if request.path == '/history' %}active{% endif %}">
+            <span class="tab-icon"> </span>
+            <span class="tab-label">历史</span>
+        </a>
+        <a href="/admin" class="tab-item {% if request.path == '/admin' %}active{% endif %}">
+            <span class="tab-icon">⚙️</span>
+            <span class="tab-label">管理</span>
+        </a>
+    </nav>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

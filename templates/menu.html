@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}菜单管理 - 家庭点餐{% endblock %}
+{% block nav_title %}菜单管理{% endblock %}
+
+{% block content %}
+<div class="manage-page">
+    <!-- 添加菜品表单 -->
+    <div class="add-form">
+        <h3>添加菜品</h3>
+        <div class="form-row">
+            <input type="text" id="new-name" placeholder="菜名" maxlength="100">
+        </div>
+        <div class="form-row">
+            <input type="text" id="new-category" placeholder="分类（如：主食/炒菜/汤/凉菜/饮品）" maxlength="50" list="category-list">
+            <datalist id="category-list">
+                {% for cat, group in items|groupby('category') %}
+                <option value="{{ cat }}">
+                {% endfor %}
+            </datalist>
+        </div>
+        <div class="form-row">
+            <input type="text" id="new-desc" placeholder="描述（可选）" maxlength="200">
+        </div>
+        <button class="btn-primary" onclick="addMenuItem()">添加</button>
+    </div>
+
+    <!-- 菜品列表 -->
+    <div class="item-list">
+        {% for item in items %}
+        <div class="item-row" id="item-{{ item.id }}" data-id="{{ item.id }}" data-name="{{ item.name }}" data-cat="{{ item.category }}" data-desc="{{ item.description or '' }}">
+            <div class="item-info">
+                <span class="item-name {% if not item.available %}disabled{% endif %}">{{ item.name }}</span>
+                <span class="item-category">{{ item.category }}</span>
+            </div>
+            <div class="item-actions">
+                <button class="btn-sm btn-warn" onclick="editMenuItem(this)">编辑</button>
+                <button class="btn-sm {% if item.available %}btn-warn{% else %}btn-ok{% endif %}"
+                        onclick="toggleAvailable({{ item.id }}, {{ 'false' if item.available else 'true' }})">
+                    {{ '下架' if item.available else '上架' }}
+                </button>
+                <button class="btn-sm btn-danger" onclick="deleteMenuItem({{ item.id }})">删除</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function addMenuItem() {
+    const name = document.getElementById('new-name').value.trim();
+    const category = document.getElementById('new-category').value.trim() || '其他';
+    const desc = document.getElementById('new-desc').value.trim();
+    if (!name) { showToast('请输入菜名', 'error'); return; }
+
+    fetch('/api/menu', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, category, description: desc})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) location.reload();
+        else showToast(data.error || '添加失败', 'error');
+    });
+}
+
+function editMenuItem(btn) {
+    const row = btn.closest('.item-row');
+    const id = row.dataset.id;
+    const name = row.dataset.name;
+    const cat = row.dataset.cat;
+    const desc = row.dataset.desc;
+    row.innerHTML = `
+        <div class="item-info" style="flex:1;flex-direction:column;gap:6px">
+            <input type="text" class="edit-input" id="edit-name-${id}" value="${name}" placeholder="菜名" maxlength="100">
+            <input type="text" class="edit-input" id="edit-cat-${id}" value="${cat}" placeholder="分类" maxlength="50">
+            <input type="text" class="edit-input" id="edit-desc-${id}" value="${desc}" placeholder="描述（可选）" maxlength="200">
+        </div>
+        <div class="item-actions">
+            <button class="btn-sm btn-ok" onclick="saveMenuItem(${id})">保存</button>
+            <button class="btn-sm" onclick="location.reload()">取消</button>
+        </div>
+    `;
+}
+
+function saveMenuItem(id) {
+    const name = document.getElementById('edit-name-' + id).value.trim();
+    const category = document.getElementById('edit-cat-' + id).value.trim() || '其他';
+    const description = document.getElementById('edit-desc-' + id).value.trim();
+    if (!name) { showToast('请输入菜名', 'error'); return; }
+
+    fetch('/api/menu/' + id, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, category, description})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showToast('已保存', 'success');
+            setTimeout(() => location.reload(), 500);
+        } else {
+            showToast(data.error || '保存失败', 'error');
+        }
+    });
+}
+
+function toggleAvailable(id, available) {
+    fetch('/api/menu/' + id, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({available})
+    }).then(() => location.reload());
+}
+
+async function deleteMenuItem(id) {
+    if (!await showConfirm('确定删除？')) return;
+    fetch('/api/menu/' + id, {method: 'DELETE'})
+    .then(() => {
+        const el = document.getElementById('item-' + id);
+        if (el) el.remove();
+        showToast('已删除', 'success');
+    });
+}
+</script>
+{% endblock %}

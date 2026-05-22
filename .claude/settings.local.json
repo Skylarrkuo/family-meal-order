@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm -f main.py config.txt README.md)",
+      "Bash(rm -rf .workflow .github)",
+      "Bash(mkdir -p static/css static/js templates)",
+      "Bash(pip install *)",
+      "Bash(python -c \"from app import app; print\\('App created successfully'\\)\")"
+    ]
+  }
+}

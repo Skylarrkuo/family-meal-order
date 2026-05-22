@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}点餐汇总 - 家庭点餐{% endblock %}
+{% block nav_title %}点餐汇总{% endblock %}
+
+{% block content %}
+<div class="summary-page">
+    <!-- 日期选择 -->
+    <div class="date-picker">
+        <input type="date" id="summary-date" value="{{ selected_date }}" onchange="changeDate()">
+    </div>
+
+    {% if orders %}
+    <!-- 汇总卡片 -->
+    <div class="summary-cards">
+        {% for order in orders %}
+        <div class="summary-card">
+            <div class="card-header">
+                <span class="member-name">{{ order.member.name }}</span>
+                <span class="meal-badge">{{ order.meal_type }}</span>
+                <span class="status-badge status-{{ order.status }}">{{ '已通知' if order.status == 'sent' else '待通知' }}</span>
+            </div>
+            <div class="card-items">
+                {% for item in order.items %}
+                <span class="summary-item">{{ item.menu_item.name if item.menu_item else item.custom_name }}</span>
+                {% endfor %}
+            </div>
+            {% if order.note %}
+            <div class="card-note">备注: {{ order.note }}</div>
+            {% endif %}
+            <div class="card-actions">
+                <button class="btn-sm btn-danger" onclick="deleteOrder({{ order.id }})">删除</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 发送通知 -->
+    <div class="notify-section">
+        <button class="btn-primary btn-lg" onclick="sendNotify()">  发送微信通知</button>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>  暂无点餐记录</p>
+        <a href="/" class="btn-primary">去点餐</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function changeDate() {
+    const d = document.getElementById('summary-date').value;
+    window.location.href = '/summary?date=' + d;
+}
+
+async function deleteOrder(id) {
+    if (!await showConfirm('确定删除这条点餐？')) return;
+    fetch('/api/orders/' + id + '/delete', {method: 'POST'})
+    .then(() => {
+        showToast('已删除', 'success');
+        setTimeout(() => location.reload(), 600);
+    });
+}
+
+async function sendNotify() {
+    const mealType = document.querySelector('.meal-badge');
+    const d = document.getElementById('summary-date').value;
+    if (!await showConfirm('确定发送微信通知？')) return;
+
+    fetch('/api/notify', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({date: d, meal_type: mealType ? mealType.textContent : '午餐'})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showToast('通知发送成功！', 'success');
+            setTimeout(() => location.reload(), 800);
+        } else {
+            showToast(data.error || '发送失败', 'error');
+        }
+    })
+    .catch(() => showToast('网络错误', 'error'));
+}
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}历史订单 - 家庭点餐{% endblock %}
+{% block nav_title %}历史订单{% endblock %}
+
+{% block content %}
+<div class="history-page">
+    <!-- 筛选 -->
+    <div class="filter-bar">
+        <select id="filter-member">
+            <option value="">全部成员</option>
+            {% for m in members %}
+            <option value="{{ m.id }}" {% if selected_member == m.id %}selected{% endif %}>{{ m.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- 订单列表 -->
+    <div class="order-list">
+        {% for order in pagination.items %}
+        <div class="order-card">
+            <div class="order-header">
+                <span class="order-member">{{ order.member.name }}</span>
+                <span class="order-meal">{{ order.meal_type }}</span>
+                <span class="order-date">{{ order.order_date }}</span>
+            </div>
+            <div class="order-items">
+                {% for item in order.items %}
+                <span class="order-item-tag">{{ item.menu_item.name if item.menu_item else item.custom_name }}</span>
+                {% endfor %}
+            </div>
+            {% if order.note %}
+            <div class="order-note">{{ order.note }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 分页 -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="?page={{ pagination.prev_num }}&member_id={{ selected_member or '' }}" class="page-link">上一页</a>
+        {% endif %}
+        <span class="page-info">{{ pagination.page }} / {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+        <a href="?page={{ pagination.next_num }}&member_id={{ selected_member or '' }}" class="page-link">下一页</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+createPillSelector(document.getElementById('filter-member'), val => {
+    window.location.href = '/history?member_id=' + val;
+});
+</script>
+{% endblock %}
