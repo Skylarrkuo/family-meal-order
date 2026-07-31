@@ -19,6 +19,9 @@ const template = `<!doctype html>
     <meta name="theme-color" content="#7C3AED">
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>双人份 · Deux</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 ${styles}
 </head>
 <body>

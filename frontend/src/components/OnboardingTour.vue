@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMealApp } from '../composables/useMealApp'
 import BrandMark from './BrandMark.vue'
 
@@ -41,6 +41,23 @@ const targetRect = ref(null)
 const cardStyle = ref({})
 const current = computed(() => steps[index.value])
 const { page, navigate } = useMealApp()
+let positionFrame = 0
+let initialTimer = 0
+
+function schedulePosition() {
+  if (positionFrame) return
+  positionFrame = requestAnimationFrame(() => {
+    positionFrame = 0
+    updatePosition()
+  })
+}
+
+function togglePositionListeners(enabled) {
+  const method = enabled ? 'addEventListener' : 'removeEventListener'
+  window[method]('resize', schedulePosition)
+  window[method]('scroll', schedulePosition, true)
+  window[method]('keydown', onKeydown)
+}
 
 function waitForLayout(delay = 180) {
   return new Promise(resolve => setTimeout(resolve, delay))
@@ -123,18 +140,17 @@ function onKeydown(event) {
 }
 
 onMounted(() => {
-  window.addEventListener('resize', updatePosition)
-  window.addEventListener('scroll', updatePosition, true)
-  window.addEventListener('keydown', onKeydown)
   window.addEventListener('meal-app:show-guide', showTour)
-  if (!localStorage.getItem(STORAGE_KEY)) setTimeout(showTour, 700)
+  if (!localStorage.getItem(STORAGE_KEY)) initialTimer = window.setTimeout(showTour, 700)
 })
 
+watch(open, enabled => togglePositionListeners(enabled))
+
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', updatePosition)
-  window.removeEventListener('scroll', updatePosition, true)
-  window.removeEventListener('keydown', onKeydown)
+  togglePositionListeners(false)
   window.removeEventListener('meal-app:show-guide', showTour)
+  cancelAnimationFrame(positionFrame)
+  clearTimeout(initialTimer)
 })
 </script>
 

@@ -1,4 +1,5 @@
 <script setup>
+import AppDatePicker from '../components/AppDatePicker.vue'
 import { useMealApp } from '../composables/useMealApp'
 
 const { recap, recapMonth, loadRecap } = useMealApp()
@@ -7,7 +8,7 @@ const { recap, recapMonth, loadRecap } = useMealApp()
 <template>
   <section class="page recap-page">
     <header class="page-heading"><span class="eyebrow">MONTHLY POSTCARD</span><h2>这个月，我们吃得怎样</h2></header>
-    <div class="month-control"><input v-model="recapMonth" type="month" @change="loadRecap"></div>
+    <div class="month-control"><AppDatePicker v-model="recapMonth" mode="month" aria-label="选择月报月份" @change="loadRecap" /></div>
     <article v-if="recap" class="recap-postcard">
       <div class="recap-photo" :style="recap.cover_photo_url ? { backgroundImage: `url(${recap.cover_photo_url})` } : {}"><span v-if="!recap.cover_photo_url">♥</span></div>
       <div class="recap-copy"><span class="eyebrow">{{ recap.month }}</span><h2>{{ recap.meal_days }} 天一起好好吃饭</h2><p>留下 {{ recap.order_count }} 份点餐心愿，收藏了 {{ recap.memory_count }} 张照片。</p></div>

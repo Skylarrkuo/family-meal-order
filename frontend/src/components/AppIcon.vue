@@ -30,6 +30,10 @@ defineProps({ name: { type: String, required: true } })
     </template>
     <path v-else-if="name === 'chevron-left'" d="m15 18-6-6 6-6" />
     <path v-else-if="name === 'chevron-right'" d="m9 18 6-6-6-6" />
+    <path v-else-if="name === 'chevron-down'" d="m6 9 6 6 6-6" />
+    <template v-else-if="name === 'calendar'">
+      <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" />
+    </template>
     <path v-else-if="name === 'close'" d="M6 6l12 12M18 6 6 18" />
     <template v-else-if="name === 'trash'">
       <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" />
