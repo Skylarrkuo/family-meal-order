@@ -1,9 +1,16 @@
 {
+  "_useMealApp-B8evemjs.js": {
+    "file": "assets/useMealApp-B8evemjs.js",
+    "name": "useMealApp"
+  },
   "src/main.js": {
-    "file": "assets/main-BwHfNqSw.js",
+    "file": "assets/main-mZaIcXNJ.js",
     "name": "main",
     "src": "src/main.js",
     "isEntry": true,
+    "imports": [
+      "_useMealApp-B8evemjs.js"
+    ],
     "dynamicImports": [
       "src/pages/TablePage.vue",
       "src/pages/HistoryPage.vue",
@@ -13,60 +20,65 @@
       "src/pages/SettingsPage.vue"
     ],
     "css": [
-      "assets/main-_fcFgKrB.css"
+      "assets/main-u-J0htwz.css"
     ]
   },
   "src/pages/FavoritesPage.vue": {
-    "file": "assets/FavoritesPage-BfCanoVS.js",
+    "file": "assets/FavoritesPage-B06sELZ-.js",
     "name": "FavoritesPage",
     "src": "src/pages/FavoritesPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "src/main.js"
+      "_useMealApp-B8evemjs.js"
     ]
   },
   "src/pages/HistoryPage.vue": {
-    "file": "assets/HistoryPage-BYmnXbbg.js",
+    "file": "assets/HistoryPage-BDNpOECe.js",
     "name": "HistoryPage",
     "src": "src/pages/HistoryPage.vue",
     "isDynamicEntry": true,
     "imports": [
+      "_useMealApp-B8evemjs.js",
       "src/main.js"
     ]
   },
   "src/pages/MemoriesPage.vue": {
-    "file": "assets/MemoriesPage-LgAjuEe7.js",
+    "file": "assets/MemoriesPage-CSWzVaga.js",
     "name": "MemoriesPage",
     "src": "src/pages/MemoriesPage.vue",
     "isDynamicEntry": true,
     "imports": [
+      "_useMealApp-B8evemjs.js",
       "src/main.js"
     ]
   },
   "src/pages/RecapPage.vue": {
-    "file": "assets/RecapPage-BK1v6LGX.js",
+    "file": "assets/RecapPage-Gdc2A2UP.js",
     "name": "RecapPage",
     "src": "src/pages/RecapPage.vue",
     "isDynamicEntry": true,
     "imports": [
+      "_useMealApp-B8evemjs.js",
       "src/main.js"
     ]
   },
   "src/pages/SettingsPage.vue": {
-    "file": "assets/SettingsPage-BmLXc9ur.js",
+    "file": "assets/SettingsPage-KAGNUwzJ.js",
     "name": "SettingsPage",
     "src": "src/pages/SettingsPage.vue",
     "isDynamicEntry": true,
     "imports": [
+      "_useMealApp-B8evemjs.js",
       "src/main.js"
     ]
   },
   "src/pages/TablePage.vue": {
-    "file": "assets/TablePage-BQiqn694.js",
+    "file": "assets/TablePage-C3yU9qLS.js",
     "name": "TablePage",
     "src": "src/pages/TablePage.vue",
     "isDynamicEntry": true,
     "imports": [
+      "_useMealApp-B8evemjs.js",
       "src/main.js"
     ]
   }

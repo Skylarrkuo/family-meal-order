@@ -5,7 +5,7 @@ import { useMealApp } from '../composables/useMealApp'
 const STORAGE_KEY = 'deux-onboarding-complete-v1'
 const steps = [
   {
-    target: '.member-select',
+    target: '.app-select--member',
     eyebrow: '先认领座位',
     title: '告诉餐桌你是谁',
     body: '点这里切换当前成员。收藏、点餐和确认都会记在你的名字下。',

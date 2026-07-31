@@ -1,7 +1,13 @@
 <script setup>
+import AppSelect from '../components/AppSelect.vue'
 import { useMealApp } from '../composables/useMealApp'
 
 const { memoryForm, saving, memoryMonth, memories, saveMemory, loadMemories, deleteMemory } = useMealApp()
+const mealOptions = [
+  { value: '早餐', label: '早餐', hint: '清晨' },
+  { value: '午餐', label: '午餐', hint: '日间' },
+  { value: '晚餐', label: '晚餐', hint: '夜晚' },
+]
 </script>
 
 <template>
@@ -9,7 +15,7 @@ const { memoryForm, saving, memoryMonth, memories, saveMemory, loadMemories, del
     <header class="page-heading"><span class="eyebrow">MEAL MEMORIES</span><h2>吃饭这件小事</h2><p>照片会忘记滤镜，但不会忘记当时和谁坐在一起。</p></header>
     <form class="memory-composer" @submit.prevent="saveMemory">
       <div class="memory-composer__copy"><strong>留住这一顿</strong><span>一张照片，一句话就够了。</span></div>
-      <div class="form-grid"><input v-model="memoryForm.date" type="date" required><select v-model="memoryForm.meal_type"><option>早餐</option><option>午餐</option><option>晚餐</option></select></div>
+      <div class="form-grid"><input v-model="memoryForm.date" type="date" required><AppSelect v-model="memoryForm.meal_type" :options="mealOptions" align="right" aria-label="选择回忆餐次" /></div>
       <textarea v-model="memoryForm.caption" maxlength="300" placeholder="今天这顿饭，有什么想记住的？"></textarea>
       <label class="photo-picker"><input type="file" accept="image/jpeg,image/png,image/webp" @change="memoryForm.photo = $event.target.files[0]"><span>{{ memoryForm.photo?.name || '选择一张照片' }}</span></label>
       <button class="button button--pink" :disabled="saving">{{ saving ? '正在收藏…' : '收进回忆' }}</button>

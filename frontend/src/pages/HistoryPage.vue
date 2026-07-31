@@ -1,7 +1,13 @@
 <script setup>
+import { computed } from 'vue'
+import AppSelect from '../components/AppSelect.vue'
 import { useMealApp } from '../composables/useMealApp'
 
 const { historyMonth, historyMemberId, historyOrders, members, loadHistory, navigate, openClone } = useMealApp()
+const memberOptions = computed(() => [
+  { value: '', label: '全部成员' },
+  ...members.value.map(member => ({ value: member.id, label: member.name })),
+])
 </script>
 
 <template>
@@ -9,7 +15,7 @@ const { historyMonth, historyMemberId, historyOrders, members, loadHistory, navi
     <header class="page-heading"><span class="eyebrow">MEAL ARCHIVE</span><h2>以前吃过什么</h2><p>按月份和成员翻找，也可以把喜欢的一顿快速复刻。</p></header>
     <div class="history-filters">
       <input v-model="historyMonth" type="month" @change="loadHistory">
-      <select v-model="historyMemberId" @change="loadHistory"><option value="">全部成员</option><option v-for="member in members" :key="member.id" :value="member.id">{{ member.name }}</option></select>
+      <AppSelect v-model="historyMemberId" :options="memberOptions" align="right" aria-label="按成员筛选" @change="loadHistory" />
       <button class="button button--small" @click="navigate('table', '/')">回到餐桌</button>
     </div>
     <div v-if="historyOrders.length" class="history-timeline">

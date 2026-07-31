@@ -1,17 +1,26 @@
 <script setup>
+import { computed } from 'vue'
+import AppSelect from './AppSelect.vue'
 import { useMealApp } from '../composables/useMealApp'
 
 const {
   orderEditorOpen, editingOrderId, orderDraft, activeMembers, availableMenu,
   customDish, saving, isDraftSelected, toggleDraftMenu, addCustomDish, saveOrder,
 } = useMealApp()
+
+const memberOptions = computed(() => activeMembers.value.map(member => ({ value: member.id, label: member.name })))
+const mealOptions = [
+  { value: '早餐', label: '早餐', hint: '开启一天' },
+  { value: '午餐', label: '午餐', hint: '好好吃饭' },
+  { value: '晚餐', label: '晚餐', hint: '坐下来聊聊' },
+]
 </script>
 
 <template>
   <div v-if="orderEditorOpen" class="modal-backdrop" @click.self="orderEditorOpen = false">
     <section class="order-editor">
       <header><div><span class="eyebrow">ORDER NOTE</span><h2>{{ editingOrderId ? '修改这份心愿' : '今天想吃什么' }}</h2></div><button @click="orderEditorOpen = false">×</button></header>
-      <div class="form-grid form-grid--three"><label>日期<input v-model="orderDraft.order_date" type="date"></label><label>点餐人<select v-model.number="orderDraft.member_id"><option v-for="member in activeMembers" :key="member.id" :value="member.id">{{ member.name }}</option></select></label><label>餐次<select v-model="orderDraft.meal_type"><option>早餐</option><option>午餐</option><option>晚餐</option></select></label></div>
+      <div class="form-grid form-grid--three"><label>日期<input v-model="orderDraft.order_date" type="date"></label><label>点餐人<AppSelect v-model="orderDraft.member_id" :options="memberOptions" variant="member" aria-label="选择点餐人" /></label><label>餐次<AppSelect v-model="orderDraft.meal_type" :options="mealOptions" align="right" aria-label="选择餐次" /></label></div>
       <div class="editor-menu"><button v-for="item in availableMenu" :key="item.id" :class="{ selected: isDraftSelected(item.id) }" @click="toggleDraftMenu(item)">{{ item.name }}</button></div>
       <div class="custom-row"><input v-model="customDish" maxlength="100" placeholder="菜单之外还想吃…" @keyup.enter="addCustomDish"><button @click="addCustomDish">添加</button></div>
       <div class="chosen-list"><div v-for="(item, index) in orderDraft.items" :key="`${item.menu_item_id || item.name}-${index}`"><span>{{ item.name }}</span><input v-model.number="item.quantity" type="number" min="1" max="99"><button @click="orderDraft.items.splice(index, 1)">×</button></div></div>
