@@ -28,12 +28,12 @@ h1, h2, h3, .button { font-family: 'Outfit', sans-serif; }
 
 .app-shell { min-height: 100vh; padding-bottom: 92px; }
 .app-header { height: 76px; position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 10px max(18px, calc((100vw - 1040px) / 2)); background: rgba(255,253,245,.93); border-bottom: var(--line); backdrop-filter: blur(12px); }
-.brand-lockup { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.brand-lockup { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
 .brand-lockup small, .eyebrow { display: block; color: var(--purple); font: 800 10px/1 'Outfit', sans-serif; letter-spacing: 1.6px; }
 .brand-lockup h1 { font-size: 21px; margin: 3px 0 0; }
-.brand-plates { width: 52px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 2px; border: var(--line); border-radius: 14px; background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); }
-.brand-plates i { width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; background: white; }
-.brand-plates b { color: #e11d48; font-size: 12px; }
+.brand-mark { display: block; width: 58px; height: 44px; object-fit: contain; transition: transform .18s ease; }
+.brand-lockup:hover .brand-mark { transform: translateY(-1px) scale(1.03); }
+.app-icon { display: block; width: 1em; height: 1em; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .identity-control { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
 .identity-control { position: relative; }
 .app-select { position: relative; min-width: 0; color: var(--ink); font-size: 12px; }
@@ -67,7 +67,9 @@ h1, h2, h3, .button { font-family: 'Outfit', sans-serif; }
 .app-select--member .app-select__menu .app-select__marker { color: var(--ink); font-size: 10px; }
 .dropdown-enter-active, .dropdown-leave-active { transition: opacity .15s ease, transform .15s ease; }
 .dropdown-enter-from, .dropdown-leave-to { opacity: 0; transform: translateY(-6px) scale(.97); }
-.icon-button { width: 34px; height: 34px; border: var(--line); border-radius: 50%; background: white; font-weight: 800; }
+.icon-button { width: 36px; height: 36px; display: inline-grid; place-items: center; flex: 0 0 auto; padding: 0; border: var(--line); border-radius: 50%; background: white; color: var(--ink); font-size: 18px; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.icon-button:hover { transform: translateY(-1px); box-shadow: 2px 3px 0 var(--ink); }
+.icon-button:active { transform: translate(1px,1px); box-shadow: none; }
 .guide-replay { background: var(--purple-soft); color: var(--purple); }
 
 select { appearance: none; padding-right: 38px !important; background-color: white !important; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%), linear-gradient(to right, var(--purple-soft), var(--purple-soft)) !important; background-position: calc(100% - 17px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px), calc(100% - 34px) 50% !important; background-size: 5px 5px, 5px 5px, 1px 60% !important; background-repeat: no-repeat !important; cursor: pointer; }
@@ -79,7 +81,7 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
 .page-heading p { color: var(--muted); max-width: 560px; }
 
 .date-ribbon { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; max-width: 520px; margin: 0 auto 24px; }
-.date-ribbon > button { width: 44px; height: 44px; border: var(--line); border-radius: 50%; background: white; box-shadow: 2px 2px 0 var(--ink); font-size: 19px; }
+.date-ribbon > button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: var(--line); border-radius: 50%; background: white; box-shadow: 2px 2px 0 var(--ink); font-size: 20px; }
 .date-ribbon label { position: relative; text-align: center; }
 .date-ribbon label small { display: block; color: var(--purple); font-weight: 800; }
 .date-ribbon label strong { display: block; font: 800 clamp(22px, 5vw, 30px) 'Outfit', sans-serif; }
@@ -166,7 +168,7 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
 .favorite-card h3 { margin: 2px 42px 0 0; font-size: 18px; }
 .favorite-seats { display: flex; gap: 4px; }
 .favorite-seats span.on { background: var(--pink); color: white; }
-.heart-button { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border: var(--line); border-radius: 50%; background: white; color: #cbd5e1; font-size: 18px; }
+.heart-button { position: absolute; right: 12px; top: 12px; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border: var(--line); border-radius: 50%; background: white; color: #cbd5e1; font-size: 20px; }
 .heart-button.active { color: #e11d48; background: #ffe4e6; }
 
 .memory-composer { display: grid; gap: 12px; max-width: 680px; padding: 20px; margin-bottom: 24px; border: var(--line); border-radius: 24px; background: var(--yellow); box-shadow: 6px 6px 0 var(--ink); }
@@ -191,7 +193,7 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
 .polaroid strong { font: 800 13px 'Outfit'; }
 .polaroid p { margin: 5px 0; font-size: 13px; }
 .polaroid small { color: var(--muted); }
-.polaroid > button { position: absolute; right: -9px; top: -9px; width: 27px; height: 27px; border: var(--line); border-radius: 50%; background: var(--pink); font-weight: 800; }
+.polaroid > button { position: absolute; right: -9px; top: -9px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: var(--line); border-radius: 50%; background: var(--pink); color: var(--ink); font-size: 16px; }
 
 .recap-postcard { display: grid; grid-template-columns: 42% 1fr; gap: 0; overflow: hidden; border: 3px solid var(--ink); border-radius: 28px; background: white; box-shadow: 9px 9px 0 var(--purple); }
 .recap-photo { grid-row: 1 / 4; min-height: 440px; display: grid; place-items: center; background-color: var(--purple-soft); background-size: cover; background-position: center; border-right: 3px solid var(--ink); }
@@ -241,7 +243,7 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
 
 .bottom-nav { position: fixed; z-index: 60; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(calc(100% - 24px), 570px); height: 68px; display: grid; grid-template-columns: repeat(5,1fr); padding: 6px; border: var(--line); border-radius: 24px; background: rgba(255,255,255,.94); box-shadow: 5px 5px 0 var(--ink); backdrop-filter: blur(12px); }
 .bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 0; border-radius: 16px; background: transparent; color: var(--muted); }
-.bottom-nav i { font-style: normal; font-size: 18px; }
+.bottom-nav .app-icon { width: 22px; height: 22px; }
 .bottom-nav span { font-size: 9px; font-weight: 800; }
 .bottom-nav button.active { background: var(--purple); color: white; }
 
@@ -256,7 +258,7 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
 @keyframes sheet-up { from { transform: translateY(100%); } }
 .order-editor > header { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 17px; }
 .order-editor h2 { margin: 5px 0 0; }
-.order-editor > header > button { width: 38px; height: 38px; border: var(--line); border-radius: 50%; background: white; font-size: 22px; }
+.order-editor > header > button { width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 auto; padding: 0; border: var(--line); border-radius: 50%; background: white; font-size: 20px; }
 .form-grid--three { grid-template-columns: repeat(3,1fr); }
 .form-grid label input, .form-grid label .app-select { margin-top: 4px; }
 .editor-menu { display: flex; flex-wrap: wrap; gap: 7px; max-height: 170px; overflow-y: auto; padding: 16px 2px; }
@@ -268,7 +270,8 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
 .chosen-list { display: grid; gap: 7px; margin: 14px 0; }
 .chosen-list > div { display: grid; grid-template-columns: 1fr 70px 32px; align-items: center; gap: 7px; padding: 7px 9px; border: 1.5px solid var(--ink); border-radius: 12px; background: white; }
 .chosen-list input { width: 100%; padding: 6px; border: 1.5px solid var(--ink); border-radius: 8px; text-align: center; }
-.chosen-list button { border: 0; background: transparent; font-size: 19px; }
+.chosen-list button { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 18px; }
+.chosen-list button:hover { background: #fee2e2; color: #dc2626; }
 .order-editor > textarea { min-height: 68px; resize: vertical; }
 .order-editor > footer { display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding-top: 16px; }
 .mini-modal { width: min(100% - 32px, 430px); padding: 25px; border: 3px solid var(--ink); border-radius: 24px; background: white; box-shadow: 8px 8px 0 var(--purple); }
@@ -282,9 +285,7 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
 .onboarding__card > header { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
 .onboarding__eyebrow { color: var(--purple); font: 800 10px/1 'Outfit', sans-serif; letter-spacing: 1.4px; }
 .onboarding__card > header button { border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 800; }
-.onboarding__plate { position: absolute; right: 20px; top: 48px; width: 52px; height: 42px; display: flex; align-items: center; justify-content: center; gap: 2px; border: var(--line); border-radius: 14px; background: var(--yellow); transform: rotate(5deg); }
-.onboarding__plate i { width: 11px; height: 11px; border: 2px solid var(--ink); border-radius: 50%; background: white; }
-.onboarding__plate b { color: #e11d48; font-size: 11px; }
+.onboarding__brand-mark { position: absolute; right: 18px; top: 45px; width: 58px; height: 44px; }
 .onboarding__card h2 { max-width: calc(100% - 60px); margin: 15px 0 7px; font-size: 24px; line-height: 1.08; }
 .onboarding__card p { min-height: 44px; margin-bottom: 18px; color: var(--muted); font-size: 13px; line-height: 1.65; }
 .onboarding__card > footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -307,10 +308,10 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
   .brand-lockup { gap: 8px; }
   .brand-lockup h1 { font-size: 17px; }
   .brand-lockup small { display: none; }
-  .brand-plates { width: 42px; height: 38px; }
+  .brand-mark { width: 48px; height: 38px; }
   .identity-control > span { display: none; }
   .identity-control { gap: 5px; }
-  .identity-control .icon-button { width: 30px; height: 30px; }
+  .identity-control .icon-button { width: 32px; height: 32px; font-size: 16px; }
   .identity-control .app-select--member { width: 86px; }
   .identity-control .app-select--member .app-select__trigger { height: 38px; grid-template-columns: 25px minmax(30px,1fr) 8px; padding-left: 5px; }
   .identity-control .app-select--member .app-select__marker { width: 25px; height: 25px; }

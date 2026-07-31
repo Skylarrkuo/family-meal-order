@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from '../components/AppIcon.vue'
 import { useMealApp } from '../composables/useMealApp'
 
 const { sharedFavorites, availableMenu, activeMembers, currentMemberId, toggleFavorite } = useMealApp()
@@ -12,7 +13,7 @@ const { sharedFavorites, availableMenu, activeMembers, currentMemberId, toggleFa
       <article v-for="item in availableMenu" :key="item.id" class="favorite-card" :class="{ shared: item.favorite_member_ids?.length >= 2 }">
         <div><small>{{ item.category }}</small><h3>{{ item.name }}</h3></div>
         <div class="favorite-seats"><span v-for="member in activeMembers" :key="member.id" :class="{ on: item.favorite_member_ids?.includes(member.id) }">{{ member.name.slice(0, 1) }}</span></div>
-        <button class="heart-button" :class="{ active: item.favorite_member_ids?.includes(currentMemberId) }" @click="toggleFavorite(item)">♥</button>
+        <button class="heart-button" :class="{ active: item.favorite_member_ids?.includes(currentMemberId) }" :aria-label="item.favorite_member_ids?.includes(currentMemberId) ? '取消收藏' : '收藏菜品'" @click="toggleFavorite(item)"><AppIcon name="heart" /></button>
       </article>
     </div>
   </section>

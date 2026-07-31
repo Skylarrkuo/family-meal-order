@@ -1,5 +1,6 @@
 <script setup>
 import AppSelect from '../components/AppSelect.vue'
+import AppIcon from '../components/AppIcon.vue'
 import { useMealApp } from '../composables/useMealApp'
 
 const { memoryForm, saving, memoryMonth, memories, saveMemory, loadMemories, deleteMemory } = useMealApp()
@@ -25,7 +26,7 @@ const mealOptions = [
       <article v-for="(memory, index) in memories" :key="memory.id" class="polaroid" :style="{ '--tilt': `${index % 2 ? 1.4 : -1.2}deg` }">
         <img :src="memory.photo_url" :alt="memory.caption || `${memory.date}的吃饭照片`">
         <div><strong>{{ memory.date }} · {{ memory.meal_type }}</strong><p>{{ memory.caption || '这一顿，值得记住。' }}</p><small>{{ memory.created_by }} 收藏</small></div>
-        <button @click="deleteMemory(memory)" aria-label="删除回忆">×</button>
+        <button @click="deleteMemory(memory)" aria-label="删除回忆"><AppIcon name="trash" /></button>
       </article>
     </div>
     <div v-else class="empty-invitation">这个月还没有照片。下一顿吃饭时，记得拍一张。</div>

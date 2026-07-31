@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from '../components/AppIcon.vue'
 import { useMealApp, today } from '../composables/useMealApp'
 
 const {
@@ -12,9 +13,9 @@ const {
 <template>
   <section class="page table-page">
     <div class="date-ribbon">
-      <button @click="shiftDate(-1)" aria-label="前一天">←</button>
+      <button @click="shiftDate(-1)" aria-label="前一天"><AppIcon name="chevron-left" /></button>
       <label><small>{{ selectedDate === today ? '今天' : '计划日' }}</small><strong>{{ selectedDateLabel }}</strong><input v-model="selectedDate" type="date"></label>
-      <button @click="shiftDate(1)" aria-label="后一天">→</button>
+      <button @click="shiftDate(1)" aria-label="后一天"><AppIcon name="chevron-right" /></button>
     </div>
     <div class="table-subnav"><button @click="navigate('history', '/history')">翻翻以前吃过什么 →</button></div>
 

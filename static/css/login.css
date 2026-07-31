@@ -49,32 +49,27 @@ h1 { font-family: 'Outfit', system-ui, sans-serif; }
     text-align: center;
 }
 
-.table-sign {
+.login-brand {
     position: absolute;
-    top: -40px;
+    top: -42px;
     left: 50%;
-    width: 142px;
+    width: 94px;
     height: 78px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    border: 3px solid var(--border);
-    border-radius: 22px;
-    background: var(--tertiary);
-    box-shadow: var(--shadow-md);
-    animation: sign-swing .65s var(--bounce) both;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid rgba(124, 58, 237, .18);
+    border-radius: 26px;
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 14px 34px rgba(30,41,59,.14);
+    animation: brand-in .55s var(--bounce) both;
 }
 
-@keyframes sign-swing {
-    from { opacity: 0; transform: translateX(-50%) rotate(-8deg) translateY(-12px); }
-    to { opacity: 1; transform: translateX(-50%) rotate(0) translateY(0); }
+@keyframes brand-in {
+    from { opacity: 0; transform: translateX(-50%) translateY(-9px) scale(.94); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 }
 
-.table-sign__seat { width: 34px; height: 34px; border: 3px solid var(--border); border-radius: 50%; background: white; }
-.table-sign__seat--left { box-shadow: 3px 3px 0 #F472B6; }
-.table-sign__seat--right { box-shadow: 3px 3px 0 #34D399; }
-.table-sign__heart { color: #E11D48; font-size: 22px; }
+.login-brand img { display: block; width: 72px; height: 54px; }
 .login-eyebrow { color: var(--accent); font: 800 11px 'Outfit', sans-serif; letter-spacing: 1.8px; }
 .login-card h1 { margin: 8px 0 10px; font-size: clamp(28px, 8vw, 38px); }
 .login-copy { max-width: 300px; margin: 0 auto 24px; color: var(--muted-foreground); font-size: 14px; }

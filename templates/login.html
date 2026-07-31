@@ -13,14 +13,12 @@
 <body class="login-page">
     <main class="login-shell">
         <section class="login-card" aria-labelledby="login-title">
-            <div class="table-sign" aria-hidden="true">
-                <span class="table-sign__seat table-sign__seat--left"></span>
-                <span class="table-sign__heart">♥</span>
-                <span class="table-sign__seat table-sign__seat--right"></span>
+            <div class="login-brand" aria-hidden="true">
+                <img src="{{ url_for('static', filename='brand-mark.svg') }}" alt="">
             </div>
             <p class="login-eyebrow">DEUX · TWO OF US</p>
             <h1 id="login-title">进入双人份</h1>
-            <p class="login-copy">输入你们约定的密码，继续决定今天吃什么。</p>
+            <p class="login-copy">输入我们约定的密码，继续决定今天吃什么。</p>
 
             {% if error %}<div class="login-alert" role="alert">{{ error }}</div>{% endif %}
             {% if not configured %}

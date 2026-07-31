@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useMealApp } from '../composables/useMealApp'
+import BrandMark from './BrandMark.vue'
 
 const STORAGE_KEY = 'deux-onboarding-complete-v1'
 const steps = [
@@ -155,7 +156,7 @@ onBeforeUnmount(() => {
             <span class="onboarding__eyebrow">{{ current.eyebrow }}</span>
             <button type="button" aria-label="跳过引导" @click="closeTour()">跳过</button>
           </header>
-          <div class="onboarding__plate" aria-hidden="true"><i></i><b>♥</b><i></i></div>
+          <BrandMark class="onboarding__brand-mark" />
           <h2 id="tour-title">{{ current.title }}</h2>
           <p>{{ current.body }}</p>
           <footer>
