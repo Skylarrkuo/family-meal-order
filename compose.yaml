@@ -1,0 +1,18 @@
+services:
+  meal-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: family-meal-order:latest
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/instance/meal_order.db
+    volumes:
+      - meal-data:/app/instance
+
+volumes:
+  meal-data:

@@ -3,6 +3,10 @@ import requests
 from datetime import date
 
 
+class WeChatError(RuntimeError):
+    pass
+
+
 def get_color():
     return "#" + "%06x" % random.randint(0, 0xFFFFFF)
 
@@ -12,9 +16,14 @@ def get_access_token(app_id, app_secret):
         f"https://api.weixin.qq.com/cgi-bin/token"
         f"?grant_type=client_credential&appid={app_id}&secret={app_secret}"
     )
-    resp = requests.get(url).json()
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        resp = response.json()
+    except (requests.RequestException, ValueError) as exc:
+        raise WeChatError('连接微信服务失败，请稍后重试') from exc
     if 'access_token' not in resp:
-        raise ValueError(f"获取access_token失败: {resp}")
+        raise WeChatError(f"获取 access_token 失败：{resp.get('errmsg', '配置无效')}")
     return resp['access_token']
 
 
@@ -54,16 +63,27 @@ def _send_template(access_token, template_id, to_user, date_str, meal_type, summ
         }
     }
     headers = {'Content-Type': 'application/json'}
-    resp = requests.post(url, headers=headers, json=data).json()
+    try:
+        response = requests.post(url, headers=headers, json=data, timeout=10)
+        response.raise_for_status()
+        resp = response.json()
+    except (requests.RequestException, ValueError):
+        return False, '连接微信服务失败'
     if resp.get('errcode') == 0:
         return True, '发送成功'
     return False, f"发送失败: {resp.get('errmsg', resp)}"
 
 
-def send_to_all(app_id, app_secret, template_id, users, meal_type, order_date, summary, custom_tails=None):
-    """每个成员单独一条消息推送给所有通知人
+def _format_item(name, quantity):
+    return f"{name}×{quantity}" if quantity > 1 else name
 
-    summary: list of dict, 每项 {'member': '名字', 'items': ['菜品1', '菜品2'], 'note': '备注'}
+
+def send_to_all(app_id, app_secret, template_id, users, meal_type, order_date, summary,
+                combined_items, custom_tails=None):
+    """把一个餐次聚合成一条消息，分别推送给每位通知人。
+
+    summary: list of dict, items 为 {'name': str, 'quantity': int}
+    combined_items: 已按菜名合并的 (name, quantity) 列表
     custom_tails: list of str, 用户自定义温馨寄语
     """
     access_token = get_access_token(app_id, app_secret)
@@ -73,15 +93,23 @@ def send_to_all(app_id, app_secret, template_id, users, meal_type, order_date, s
 
     tails = CUTE_TAILS + (custom_tails or [])
 
-    results = []
+    summary_lines = []
     for s in summary:
-        items_str = '、'.join(s['items'])
-        summary_text = f"{s['member']}想吃{items_str}"
+        items_str = '、'.join(_format_item(item['name'], item['quantity']) for item in s['items'])
+        line = f"{s['member']}：{items_str}"
         if s.get('note'):
-            summary_text += f"（{s['note']}）"
+            line += f"（{s['note']}）"
+        summary_lines.append(line)
 
-        for user in users:
-            ok, msg = _send_template(access_token, template_id, user, date_str, meal_type, summary_text, items_str, tails)
-            results.append({'user': user, 'member': s['member'], 'success': ok, 'message': msg})
+    summary_text = '\n'.join(summary_lines)
+    all_items_text = '、'.join(_format_item(name, quantity) for name, quantity in combined_items)
+
+    results = []
+    for user in users:
+        ok, msg = _send_template(
+            access_token, template_id, user, date_str, meal_type,
+            summary_text, all_items_text, tails,
+        )
+        results.append({'user': user, 'success': ok, 'message': msg})
 
     return results

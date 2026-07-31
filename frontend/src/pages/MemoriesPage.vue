@@ -1,0 +1,27 @@
+<script setup>
+import { useMealApp } from '../composables/useMealApp'
+
+const { memoryForm, saving, memoryMonth, memories, saveMemory, loadMemories, deleteMemory } = useMealApp()
+</script>
+
+<template>
+  <section class="page memories-page">
+    <header class="page-heading"><span class="eyebrow">MEAL MEMORIES</span><h2>吃饭这件小事</h2><p>照片会忘记滤镜，但不会忘记当时和谁坐在一起。</p></header>
+    <form class="memory-composer" @submit.prevent="saveMemory">
+      <div class="memory-composer__copy"><strong>留住这一顿</strong><span>一张照片，一句话就够了。</span></div>
+      <div class="form-grid"><input v-model="memoryForm.date" type="date" required><select v-model="memoryForm.meal_type"><option>早餐</option><option>午餐</option><option>晚餐</option></select></div>
+      <textarea v-model="memoryForm.caption" maxlength="300" placeholder="今天这顿饭，有什么想记住的？"></textarea>
+      <label class="photo-picker"><input type="file" accept="image/jpeg,image/png,image/webp" @change="memoryForm.photo = $event.target.files[0]"><span>{{ memoryForm.photo?.name || '选择一张照片' }}</span></label>
+      <button class="button button--pink" :disabled="saving">{{ saving ? '正在收藏…' : '收进回忆' }}</button>
+    </form>
+    <div class="month-control"><input v-model="memoryMonth" type="month" @change="loadMemories"><span>{{ memories.length }} 张回忆</span></div>
+    <div v-if="memories.length" class="polaroid-wall">
+      <article v-for="(memory, index) in memories" :key="memory.id" class="polaroid" :style="{ '--tilt': `${index % 2 ? 1.4 : -1.2}deg` }">
+        <img :src="memory.photo_url" :alt="memory.caption || `${memory.date}的吃饭照片`">
+        <div><strong>{{ memory.date }} · {{ memory.meal_type }}</strong><p>{{ memory.caption || '这一顿，值得记住。' }}</p><small>{{ memory.created_by }} 收藏</small></div>
+        <button @click="deleteMemory(memory)" aria-label="删除回忆">×</button>
+      </article>
+    </div>
+    <div v-else class="empty-invitation">这个月还没有照片。下一顿吃饭时，记得拍一张。</div>
+  </section>
+</template>

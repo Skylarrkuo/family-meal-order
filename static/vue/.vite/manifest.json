@@ -1,0 +1,73 @@
+{
+  "src/main.js": {
+    "file": "assets/main-BrQFHdIN.js",
+    "name": "main",
+    "src": "src/main.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "src/pages/TablePage.vue",
+      "src/pages/HistoryPage.vue",
+      "src/pages/FavoritesPage.vue",
+      "src/pages/MemoriesPage.vue",
+      "src/pages/RecapPage.vue",
+      "src/pages/SettingsPage.vue"
+    ],
+    "css": [
+      "assets/main-Ptvfd1mr.css"
+    ]
+  },
+  "src/pages/FavoritesPage.vue": {
+    "file": "assets/FavoritesPage-BaXHVq2f.js",
+    "name": "FavoritesPage",
+    "src": "src/pages/FavoritesPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.js"
+    ]
+  },
+  "src/pages/HistoryPage.vue": {
+    "file": "assets/HistoryPage-B7EsazWP.js",
+    "name": "HistoryPage",
+    "src": "src/pages/HistoryPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.js"
+    ]
+  },
+  "src/pages/MemoriesPage.vue": {
+    "file": "assets/MemoriesPage-bxmhWkY9.js",
+    "name": "MemoriesPage",
+    "src": "src/pages/MemoriesPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.js"
+    ]
+  },
+  "src/pages/RecapPage.vue": {
+    "file": "assets/RecapPage-BLwQgc42.js",
+    "name": "RecapPage",
+    "src": "src/pages/RecapPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.js"
+    ]
+  },
+  "src/pages/SettingsPage.vue": {
+    "file": "assets/SettingsPage-Dmt4wVl3.js",
+    "name": "SettingsPage",
+    "src": "src/pages/SettingsPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.js"
+    ]
+  },
+  "src/pages/TablePage.vue": {
+    "file": "assets/TablePage-Ffn4OSf6.js",
+    "name": "TablePage",
+    "src": "src/pages/TablePage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.js"
+    ]
+  }
+}

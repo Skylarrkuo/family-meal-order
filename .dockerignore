@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.idea
+.vscode
+.claude
+__pycache__
+*.py[cod]
+*.db
+*.log
+instance
+venv
+.venv
+frontend/node_modules
+static/vue
+templates/app.html
+tests

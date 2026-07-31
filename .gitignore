@@ -9,4 +9,5 @@ venv/
 *.egg-info/
 dist/
 build/
+frontend/node_modules/
 .claude

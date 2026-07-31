@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#8B5CF6">
+    <title>进入我们的餐桌</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body class="login-page">
+    <main class="login-shell">
+        <section class="login-card" aria-labelledby="login-title">
+            <div class="table-sign" aria-hidden="true">
+                <span class="table-sign__seat table-sign__seat--left"></span>
+                <span class="table-sign__heart">♥</span>
+                <span class="table-sign__seat table-sign__seat--right"></span>
+            </div>
+            <p class="login-eyebrow">PRIVATE TABLE · FOR TWO</p>
+            <h1 id="login-title">进入我们的餐桌</h1>
+            <p class="login-copy">输入你们约定的密码，继续决定今天吃什么。</p>
+
+            {% if error %}<div class="login-alert" role="alert">{{ error }}</div>{% endif %}
+            {% if not configured %}
+            <div class="login-setup">
+                在 <code>.env</code> 中设置 <code>SECRET_KEY</code> 和 <code>APP_PASSWORD</code> 后重启应用。
+            </div>
+            {% endif %}
+
+            <form method="post" class="login-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ request.args.get('next', '/') }}">
+                <label for="password">共享密码</label>
+                <input id="password" name="password" type="password" autocomplete="current-password"
+                       placeholder="输入只有你们知道的密码" required {% if not configured %}disabled{% endif %}>
+                <button type="submit" class="btn-primary login-submit" {% if not configured %}disabled{% endif %}>
+                    打开餐桌
+                </button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
