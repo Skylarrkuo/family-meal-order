@@ -22,6 +22,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; background-color: var(--p
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .55; cursor: wait; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(124,58,237,.28); outline-offset: 2px; }
 h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3, .button { font-family: 'Outfit', sans-serif; }
 
@@ -34,8 +35,29 @@ h1, h2, h3, .button { font-family: 'Outfit', sans-serif; }
 .brand-plates i { width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; background: white; }
 .brand-plates b { color: #e11d48; font-size: 12px; }
 .identity-control { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
-.identity-control select { border: var(--line); border-radius: 999px; padding: 7px 24px 7px 11px; background: white; font-weight: 700; }
+.identity-control { position: relative; }
+.member-select { position: relative; }
+.member-select__trigger { min-width: 118px; height: 42px; display: grid; grid-template-columns: 28px minmax(44px,1fr) 10px; align-items: center; gap: 7px; padding: 5px 11px 5px 6px; border: var(--line); border-radius: 999px; background: white; box-shadow: 2px 2px 0 rgba(30,41,59,.18); font-weight: 800; text-align: left; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.member-select__trigger:hover, .member-select.open .member-select__trigger { transform: translateY(-1px); border-color: var(--purple); box-shadow: 3px 4px 0 var(--purple-soft); }
+.member-avatar { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--yellow); color: var(--ink); font-size: 11px; font-weight: 800; }
+.member-select__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-select__trigger > i { width: 8px; height: 8px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; }
+.member-select.open .member-select__trigger > i { transform: translateY(2px) rotate(225deg); }
+.member-select__menu { position: absolute; z-index: 90; right: 0; top: calc(100% + 10px); width: 220px; padding: 9px; border: var(--line); border-radius: 17px; background: white; box-shadow: 6px 7px 0 var(--ink); transform-origin: top right; }
+.member-select__menu::before { content: ''; position: absolute; right: 25px; top: -7px; width: 11px; height: 11px; border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); background: white; transform: rotate(45deg); }
+.member-select__menu > small { display: block; padding: 4px 8px 8px; color: var(--muted); font-size: 10px; }
+.member-select__menu > button { width: 100%; display: grid; grid-template-columns: 30px 1fr 18px; align-items: center; gap: 8px; padding: 8px; border: 0; border-radius: 11px; background: transparent; text-align: left; }
+.member-select__menu > button:hover { background: var(--purple-soft); }
+.member-select__menu > button.selected { background: var(--purple); color: white; }
+.member-select__menu > button.selected .member-avatar { background: var(--yellow); color: var(--ink); }
+.member-select__menu b { opacity: 0; text-align: center; }
+.member-select__menu .selected b { opacity: 1; }
+.dropdown-enter-active, .dropdown-leave-active { transition: opacity .15s ease, transform .15s ease; }
+.dropdown-enter-from, .dropdown-leave-to { opacity: 0; transform: translateY(-6px) scale(.97); }
 .icon-button { width: 34px; height: 34px; border: var(--line); border-radius: 50%; background: white; font-weight: 800; }
+.guide-replay { background: var(--purple-soft); color: var(--purple); }
+
+select { appearance: none; padding-right: 38px !important; background-color: white !important; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%), linear-gradient(to right, var(--purple-soft), var(--purple-soft)) !important; background-position: calc(100% - 17px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px), calc(100% - 34px) 50% !important; background-size: 5px 5px, 5px 5px, 1px 60% !important; background-repeat: no-repeat !important; cursor: pointer; }
 
 .page { width: min(100% - 32px, 1040px); margin: 0 auto; padding: 28px 0 44px; animation: page-in .35s ease both; }
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
@@ -238,19 +260,45 @@ h1, h2, h3, .button { font-family: 'Outfit', sans-serif; }
 .mini-modal h2 { margin: 8px 0 15px; }
 .mini-modal > div { display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px; }
 
+.onboarding { position: fixed; z-index: 500; inset: 0; }
+.onboarding__veil { position: absolute; inset: 0; }
+.onboarding__spotlight { position: fixed; z-index: 1; border: 3px solid white; border-radius: 22px; box-shadow: 0 0 0 9999px rgba(15,23,42,.72), 0 0 0 6px rgba(251,191,36,.72); pointer-events: none; transition: inset .25s ease, width .25s ease, height .25s ease; }
+.onboarding__card { position: fixed; z-index: 2; padding: 18px 20px 19px; border: 3px solid var(--ink); border-radius: 23px; background: var(--paper); box-shadow: 7px 7px 0 var(--yellow); }
+.onboarding__card > header { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+.onboarding__eyebrow { color: var(--purple); font: 800 10px/1 'Outfit', sans-serif; letter-spacing: 1.4px; }
+.onboarding__card > header button { border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 800; }
+.onboarding__plate { position: absolute; right: 20px; top: 48px; width: 52px; height: 42px; display: flex; align-items: center; justify-content: center; gap: 2px; border: var(--line); border-radius: 14px; background: var(--yellow); transform: rotate(5deg); }
+.onboarding__plate i { width: 11px; height: 11px; border: 2px solid var(--ink); border-radius: 50%; background: white; }
+.onboarding__plate b { color: #e11d48; font-size: 11px; }
+.onboarding__card h2 { max-width: calc(100% - 60px); margin: 15px 0 7px; font-size: 24px; line-height: 1.08; }
+.onboarding__card p { min-height: 44px; margin-bottom: 18px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.onboarding__card > footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.onboarding__card > footer > div:last-child { display: flex; align-items: center; gap: 8px; }
+.onboarding__dots { display: flex; gap: 5px; }
+.onboarding__dots i { width: 6px; height: 6px; border-radius: 999px; background: #cbd5e1; transition: width .2s ease, background .2s ease; }
+.onboarding__dots i.active { width: 18px; background: var(--purple); }
+.onboarding__card .button { padding: 9px 15px; box-shadow: 2px 2px 0 var(--ink); font-size: 12px; }
+.tour-back { border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 800; }
+.tour-fade-enter-active, .tour-fade-leave-active { transition: opacity .22s ease; }
+.tour-fade-enter-from, .tour-fade-leave-to { opacity: 0; }
+
 @media (min-width: 721px) {
   .modal-backdrop { align-items: center; padding: 30px; }
   .order-editor { border-bottom: 3px solid var(--ink); border-radius: 28px; }
 }
 
 @media (max-width: 720px) {
-  .app-header { height: 68px; padding-inline: 14px; }
+  .app-header { height: 68px; gap: 8px; padding-inline: 14px; }
   .brand-lockup { gap: 8px; }
   .brand-lockup h1 { font-size: 17px; }
   .brand-lockup small { display: none; }
   .brand-plates { width: 42px; height: 38px; }
   .identity-control > span { display: none; }
-  .identity-control select { max-width: 92px; }
+  .identity-control { gap: 5px; }
+  .identity-control .icon-button { width: 30px; height: 30px; }
+  .member-select__trigger { min-width: 86px; height: 38px; grid-template-columns: 25px minmax(30px,1fr) 8px; padding-left: 5px; }
+  .member-select .member-avatar { width: 25px; height: 25px; }
+  .member-select__menu { position: fixed; right: 12px; top: 62px; width: min(240px, calc(100vw - 24px)); }
   .page { width: min(100% - 24px, 1040px); padding-top: 20px; }
   .recommendation-card { grid-template-columns: 1fr; padding: 19px; }
   .recommendation-card .button--ink { justify-self: start; }

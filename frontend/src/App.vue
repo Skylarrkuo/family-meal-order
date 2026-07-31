@@ -4,6 +4,7 @@ import AppHeader from './components/AppHeader.vue'
 import BottomNav from './components/BottomNav.vue'
 import CloneDialog from './components/CloneDialog.vue'
 import OrderEditor from './components/OrderEditor.vue'
+import OnboardingTour from './components/OnboardingTour.vue'
 import { createMealAppStore, provideMealApp } from './composables/useMealApp'
 
 const TablePage = defineAsyncComponent(() => import('./pages/TablePage.vue'))
@@ -41,5 +42,6 @@ onBeforeUnmount(() => window.removeEventListener('popstate', handlePopState))
     <transition name="toast"><div v-if="toast.show" class="toast" :class="`toast--${toast.type}`">{{ toast.message }}</div></transition>
     <OrderEditor />
     <CloneDialog />
+    <OnboardingTour />
   </div>
 </template>
