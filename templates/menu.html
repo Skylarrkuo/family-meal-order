@@ -1,17 +1,32 @@
 {% extends "base.html" %}
 {% block title %}菜单管理 - 家庭点餐{% endblock %}
-{% block nav_title %}菜单管理{% endblock %}
+{% block nav_title %}
+<span class="nav-brand">
+    <span class="nav-brand__icon" style="background: var(--tertiary); color: var(--foreground);"> </span>
+    <span class="nav-brand__text">菜单管理</span>
+</span>
+{% endblock %}
 
 {% block content %}
 <div class="manage-page">
     <!-- 添加菜品表单 -->
-    <div class="add-form">
-        <h3>添加菜品</h3>
-        <div class="form-row">
-            <input type="text" id="new-name" placeholder="菜名" maxlength="100">
+    <div class="add-form pattern-diagonal">
+        <div class="section-header">
+            <div class="section-header__icon section-header__icon--accent">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+            <div class="section-header__text">
+                <h3>添加菜品</h3>
+                <p>扩充家庭菜单</p>
+            </div>
         </div>
         <div class="form-row">
-            <input type="text" id="new-category" placeholder="分类（如：主食/炒菜/汤/凉菜/饮品）" maxlength="50" list="category-list">
+            <label class="form-label">菜名</label>
+            <input type="text" id="new-name" placeholder="输入菜品名称..." maxlength="100">
+        </div>
+        <div class="form-row">
+            <label class="form-label">分类</label>
+            <input type="text" id="new-category" placeholder="如：主食/炒菜/汤/凉菜/饮品" maxlength="50" list="category-list">
             <datalist id="category-list">
                 {% for cat, group in items|groupby('category') %}
                 <option value="{{ cat }}">
@@ -19,26 +34,40 @@
             </datalist>
         </div>
         <div class="form-row">
-            <input type="text" id="new-desc" placeholder="描述（可选）" maxlength="200">
+            <label class="form-label">描述</label>
+            <input type="text" id="new-desc" placeholder="可选描述..." maxlength="200">
         </div>
-        <button class="btn-primary" onclick="addMenuItem()">添加</button>
+        <button class="btn-primary" onclick="addMenuItem()">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            添加菜品
+        </button>
     </div>
+
+    <!-- Memphis stripe divider -->
+    <div class="memphis-stripe"></div>
 
     <!-- 菜品列表 -->
     <div class="item-list">
+        {% set color_classes = ['', 'tag-pink', 'tag-yellow', 'tag-green'] %}
         {% for item in items %}
-        <div class="item-row" id="item-{{ item.id }}" data-id="{{ item.id }}" data-name="{{ item.name }}" data-cat="{{ item.category }}" data-desc="{{ item.description or '' }}">
+        <div class="item-row" id="item-{{ item.id }}" data-id="{{ item.id }}" data-name="{{ item.name }}" data-cat="{{ item.category }}" data-desc="{{ item.description or '' }}" style="animation-delay: {{ loop.index * 0.03 }}s">
             <div class="item-info">
                 <span class="item-name {% if not item.available %}disabled{% endif %}">{{ item.name }}</span>
-                <span class="item-category">{{ item.category }}</span>
+                <span class="item-category {{ color_classes[loop.index0 % 4] }}">{{ item.category }}</span>
             </div>
             <div class="item-actions">
-                <button class="btn-sm btn-warn" onclick="editMenuItem(this)">编辑</button>
-                <button class="btn-sm {% if item.available %}btn-warn{% else %}btn-ok{% endif %}"
+                <button class="btn-sm btn-warn wiggle-hover" onclick="editMenuItem(this)">
+                    <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" style="vertical-align: -1px"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                    编辑
+                </button>
+                <button class="btn-sm {% if item.available %}btn-warn{% else %}btn-ok{% endif %} wiggle-hover"
                         onclick="toggleAvailable({{ item.id }}, {{ 'false' if item.available else 'true' }})">
                     {{ '下架' if item.available else '上架' }}
                 </button>
-                <button class="btn-sm btn-danger" onclick="deleteMenuItem({{ item.id }})">删除</button>
+                <button class="btn-sm btn-danger wiggle-hover" onclick="deleteMenuItem({{ item.id }})">
+                    <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" style="vertical-align: -1px"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    删除
+                </button>
             </div>
         </div>
         {% endfor %}
@@ -73,12 +102,12 @@ function editMenuItem(btn) {
     const cat = row.dataset.cat;
     const desc = row.dataset.desc;
     row.innerHTML = `
-        <div class="item-info" style="flex:1;flex-direction:column;gap:6px">
+        <div class="item-info" style="flex:1;flex-direction:column;gap:8px">
             <input type="text" class="edit-input" id="edit-name-${id}" value="${name}" placeholder="菜名" maxlength="100">
             <input type="text" class="edit-input" id="edit-cat-${id}" value="${cat}" placeholder="分类" maxlength="50">
             <input type="text" class="edit-input" id="edit-desc-${id}" value="${desc}" placeholder="描述（可选）" maxlength="200">
         </div>
-        <div class="item-actions">
+        <div class="item-actions" style="flex-direction:column">
             <button class="btn-sm btn-ok" onclick="saveMenuItem(${id})">保存</button>
             <button class="btn-sm" onclick="location.reload()">取消</button>
         </div>

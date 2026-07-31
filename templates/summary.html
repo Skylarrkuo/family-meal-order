@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% block title %}点餐汇总 - 家庭点餐{% endblock %}
-{% block nav_title %}点餐汇总{% endblock %}
+{% block nav_title %}
+<span class="nav-brand">
+    <span class="nav-brand__icon" style="background: var(--secondary);"> </span>
+    <span class="nav-brand__text">点餐汇总</span>
+</span>
+{% endblock %}
 
 {% block content %}
 <div class="summary-page">
@@ -12,8 +17,11 @@
     {% if orders %}
     <!-- 汇总卡片 -->
     <div class="summary-cards">
+        {% set colors = ['accent', 'pink', 'yellow', 'green'] %}
+        {% set badges = ['', '', '', ''] %}
         {% for order in orders %}
-        <div class="summary-card">
+        <div class="summary-card sticker-card" style="animation-delay: {{ loop.index * 0.06 }}s">
+            <div class="sticker-badge sticker-badge--{{ colors[loop.index0 % 4] }}">{{ badges[loop.index0 % 4] }}</div>
             <div class="card-header">
                 <span class="member-name">{{ order.member.name }}</span>
                 <span class="meal-badge">{{ order.meal_type }}</span>
@@ -25,23 +33,45 @@
                 {% endfor %}
             </div>
             {% if order.note %}
-            <div class="card-note">备注: {{ order.note }}</div>
+            <div class="card-note">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" style="vertical-align: -2px; margin-right: 4px; opacity: 0.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                {{ order.note }}
+            </div>
             {% endif %}
             <div class="card-actions">
-                <button class="btn-sm btn-danger" onclick="deleteOrder({{ order.id }})">删除</button>
+                <button class="btn-sm btn-danger wiggle-hover" onclick="deleteOrder({{ order.id }})">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" style="vertical-align: -2px; margin-right: 2px"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    删除
+                </button>
             </div>
         </div>
         {% endfor %}
     </div>
 
+    <!-- Squiggle divider -->
+    <div class="squiggle-divider squiggle-divider--yellow"></div>
+
     <!-- 发送通知 -->
     <div class="notify-section">
-        <button class="btn-primary btn-lg" onclick="sendNotify()">  发送微信通知</button>
+        <button class="btn-primary btn-lg" onclick="sendNotify()">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            发送微信通知
+        </button>
     </div>
     {% else %}
-    <div class="empty-state">
-        <p>  暂无点餐记录</p>
-        <a href="/" class="btn-primary">去点餐</a>
+    <div class="empty-state-enhanced">
+        <div class="empty-state-enhanced__shapes">
+            <div class="shape shape--circle"></div>
+            <div class="shape shape--triangle"></div>
+            <div class="shape shape--square"></div>
+            <div class="empty-state-enhanced__emoji"> </div>
+        </div>
+        <p class="empty-state-enhanced__text">暂无点餐记录</p>
+        <p class="empty-state-enhanced__sub">今天还没有人点餐哦～</p>
+        <a href="/" class="btn-primary">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+            去点餐
+        </a>
     </div>
     {% endif %}
 </div>
