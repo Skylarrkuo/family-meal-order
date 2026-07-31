@@ -18,7 +18,7 @@ const template = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <meta name="theme-color" content="#7C3AED">
     <meta name="csrf-token" content="{{ csrf_token }}">
-    <title>我们的餐桌</title>
+    <title>双人份 · Deux</title>
 ${styles}
 </head>
 <body>

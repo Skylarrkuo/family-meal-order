@@ -1,124 +1,238 @@
-# Family Meal Order - 家庭点餐系统
+# 双人份 · Deux
 
-一个漫画风格的家庭点餐系统，支持移动端网页点餐，自定义菜品自动加入菜单，通过微信公众号模板消息发送点餐通知。
+> 两个人，一日三餐，很多很多年。
 
-## 功能
+一个给两个人共同使用的私人点餐与吃饭记录应用。
 
-- 漫画风格 UI，柔和描边与黄色阴影
-- 移动端网页点餐，药丸选择器 + 菜品卡片数量控制
-- 自定义菜品支持选择分类，点餐后自动加入菜单（含去重）
-- 按分类浏览菜品，支持早/午/晚餐
-- 菜单管理：添加、编辑、上架/下架（下架不会破坏历史记录）
-- 成员管理：添加、编辑、停用/启用，历史订单不会因停用丢失
-- 点餐汇总与历史记录，支持成员筛选
-- 订单编辑与菜名快照，菜单改名或下架后历史仍保持原样
-- 按餐次聚合的微信公众号通知，内置 16 条温馨寄语 + 自定义
-- 共享密码登录、会话保护与 CSRF 防护
-- 未来日期点餐、早餐/午餐/晚餐数量聚合与一键复刻
-- 结合共同收藏和近期记录的随机推荐
-- 双人确认：两个人分别盖章后锁定一顿饭
-- 个人收藏与共同喜欢
-- 吃饭照片日记和月度回忆卡片
-- Vue 3 移动端界面，Vite 构建后由 Flask 直接提供
-- 漫画气泡 Toast 提示与确认弹窗
+它不只记录“今天吃什么”，还把共同收藏、双人确认、历史复刻、照片日记和月度回忆放在同一张餐桌上。应用采用 Flask API + Vue 3 前端，Vue 在发布前构建为静态资源，由 Flask 直接提供；生产环境不需要运行 Node 或 Vite dev server。
 
-## 快速开始
+## 现在可以做什么
 
-```bash
-# 安装依赖
-pip install -r requirements.txt
+### 日常点餐
 
-# 复制配置文件
-cp .env.example .env
-# 编辑 .env，至少设置 SECRET_KEY 和 APP_PASSWORD
+- 按日期安排早餐、午餐和晚餐，支持未来日期
+- 预设菜单与临时自定义菜品混合点餐
+- 自定义菜品自动加入菜单，并按名称去重
+- 同餐次自动合并菜品和数量，方便准备食材
+- 编辑、删除已有订单，按日期快速复刻历史订单
+- 菜单改名或下架后，历史订单仍保留当时的菜名快照
+- 根据双方收藏和最近 14 天记录进行加权随机推荐
 
-# 启动服务
-python app.py
+### 两个人的功能
+
+- 每个人维护自己的收藏，两人都收藏后显示为“共同喜欢”
+- 一顿饭支持双方分别确认，两人确认后显示为已约定
+- 上传 JPG、PNG 或 WebP 吃饭照片并配一句话
+- 按月生成回忆卡片，汇总点餐天数、次数、照片和常吃菜品
+- 当前操作成员保存在浏览器本地，切换成员无需重复登录
+
+### 管理与通知
+
+- 成员添加、编辑、停用与重新启用
+- 菜单添加、编辑、上架与下架
+- 成员停用或菜品下架不会破坏历史记录
+- 按日期和餐次聚合微信公众号模板通知
+- 支持成员 OpenID、通知开关和自定义温馨寄语
+- 通知结果区分成功、部分成功和失败
+
+### 隐私与安全
+
+- 共享密码登录，适合部署为仅两个人使用的私人应用
+- 登录会话使用 HttpOnly、SameSite Cookie
+- 所有写操作进行 CSRF 校验
+- 后端校验成员、日期、餐次、菜品、数量和文本长度
+- 照片限制为 8 MB，并检查扩展名和文件内容特征
+- 照片文件通过登录保护路由访问，不直接暴露上传目录
+
+> 该项目使用一个共享登录密码，不是多租户账号系统。不要把它作为允许陌生用户注册的公开服务。
+
+## 页面
+
+| 地址 | 页面 | 用途 |
+| --- | --- | --- |
+| `/` | 餐桌 | 日期点餐、餐次汇总、随机推荐、双人确认与通知 |
+| `/history` | 历史 | 按月份和成员筛选，复刻过去的一顿 |
+| `/menu` | 喜欢 | 个人收藏与共同收藏 |
+| `/memories` | 回忆 | 上传和浏览吃饭照片 |
+| `/recap` | 月报 | 查看当月回忆卡片 |
+| `/admin` | 设置 | 管理成员、菜单、通知和温馨寄语 |
+
+以上登录后页面使用同一套 Vue 应用；Flask 负责登录、API、数据库和静态资源。
+
+## 架构
+
+```mermaid
+flowchart LR
+    A["Vue 页面与组件"] -->|"npm run build"| B["Vite 静态资源"]
+    B --> C["static/vue"]
+    B --> D["templates/app.html"]
+    C --> E["Flask / Gunicorn"]
+    D --> E
+    E --> F["SQLite"]
+    E --> G["私有照片目录"]
+    E --> H["微信公众号 API"]
 ```
 
-访问 http://localhost:5000 开始使用。
+- Vue 页面使用动态导入，生产构建会生成独立页面 chunk
+- Vite manifest 用于生成带正确哈希文件名的 Flask 模板
+- Flask 启动时创建缺失的数据表，并兼容已有 SQLite 数据库
+- Docker 镜像通过多阶段构建生成前端，最终运行镜像只包含 Python 服务
 
-## 配置
+## 推荐：Docker 部署
 
-在 `.env` 文件中配置：
+### 1. 准备配置
 
-| 变量 | 说明 |
-|------|------|
-| SECRET_KEY | 长随机 Flask 密钥，必须设置 |
-| APP_PASSWORD | 两个人共用的登录密码，必须设置 |
-| SESSION_COOKIE_SECURE | 通过公网 HTTPS 部署时设为 `true` |
-| WECHAT_APP_ID | 微信公众号 AppID |
-| WECHAT_APP_SECRET | 微信公众号 AppSecret |
-| WECHAT_TEMPLATE_ID | 微信模板消息 ID |
+```bash
+cp .env.example .env
+```
 
-可以用下面的命令生成随机密钥：
+至少修改下面两项，不能保留示例值：
+
+```env
+SECRET_KEY=请替换为足够长的随机字符串
+APP_PASSWORD=请替换为你们的共享登录密码
+```
+
+可以生成随机密钥：
 
 ```bash
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-已有 SQLite 数据库会在启动时自动增加成员状态和菜名快照字段，并为现有订单回填菜名，无需手动删库。
-
-## 测试
+### 2. 构建并启动
 
 ```bash
-python -m unittest discover -s tests -v
-```
-
-## Vue 前端开发
-
-前端源码位于 `frontend/`。生产环境不需要运行 Node 服务：Vite 会把带哈希的资源构建到 `static/vue/`，并根据构建清单自动生成 Flask 使用的 `templates/app.html`。
-
-源码按职责拆分：`src/pages/` 存放独立页面，`src/components/` 存放通用界面，`src/composables/` 负责共享状态与业务操作，`src/services/` 负责请求。页面采用动态导入，生产构建后形成独立静态 chunk，进入对应页面时按需加载。
-
-前端构建需要 Node.js `20.19+` 或 `22.12+`；当前锁定 Vue `3.5.40`、Vite `8.2.0`，避免后续安装时被 `latest` 意外升级。
-
-```bash
-cd frontend
-npm install
-npm run build
-```
-
-提交代码时需要同时提交 `frontend/package-lock.json`、`static/vue/` 和生成后的 `templates/app.html`，这样服务器只安装 Python 依赖也能直接启动。线上只启动 Flask，**不要运行 `npm run dev`**；Vite 开发服务器只用于本机调试，不是生产服务依赖。
-
-照片日记上传文件保存在 `instance/meal_memories/`，该目录不进入 Git，并且照片路由需要登录后才能访问。单张请求最大为 8 MB，支持 JPG、PNG 和 WebP。
-
-## Docker 部署
-
-镜像使用多阶段构建：Node 阶段执行 Vue/Vite 生产构建，Python 阶段只保留 Flask、Gunicorn 和构建后的静态文件。容器运行时不包含 Node 服务，也不会使用 Vite dev server。
-
-```bash
-cp .env.example .env
-# 修改 .env，至少配置 SECRET_KEY 和 APP_PASSWORD
 docker compose up -d --build
 ```
 
-启动后访问 `http://服务器地址:5000`。Compose 将宿主机端口 `5000` 映射到容器端口 `5000`，数据库和照片保存在 `meal-data` 命名卷中。查看状态和日志：
+访问 `http://服务器地址:5000`。Compose 使用 `5000:5000` 端口映射。
 
 ```bash
 docker compose ps
 docker compose logs -f meal-app
 ```
 
-停止服务不会删除数据：
+### 3. 数据持久化
+
+Docker 将以下内容保存在 `meal-data` 命名卷：
+
+- `/app/instance/meal_order.db`：SQLite 数据库
+- `/app/instance/meal_memories/`：照片日记
+
+普通停止不会删除数据：
 
 ```bash
 docker compose down
 ```
 
-不要在仍需保留数据时执行 `docker compose down -v`，该命令会同时删除 SQLite 数据库和照片卷。
+不要在需要保留数据时执行 `docker compose down -v`，`-v` 会删除数据库和照片所在的命名卷。升级或迁移前建议先备份该卷。
 
-## 微信模板消息格式
+## 本地运行
 
-模板需要包含以下字段：
-- `date` - 日期
-- `meal_type` - 餐次
-- `summary` - 点餐汇总
-- `all_items` - 菜品列表
-- `tail` - 温馨寄语
+仓库已经包含构建后的 Vue 静态文件，因此只运行应用时不需要安装 Node.js。
 
-示例:
-```json
+```bash
+python -m venv .venv
+
+# Linux / macOS
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+cp .env.example .env
+# 编辑 .env，配置 SECRET_KEY 和 APP_PASSWORD
+python app.py
+```
+
+访问 `http://localhost:5000`。
+
+直接执行 `python app.py` 使用 Flask 内置服务器，只适合本地使用。Docker 镜像使用 Gunicorn 作为生产服务器。
+
+## 环境变量
+
+| 变量 | 必需 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `SECRET_KEY` | 是 | 无 | Flask 会话签名密钥，建议使用 32 字节以上随机值 |
+| `APP_PASSWORD` | 是 | 无 | 两个人共用的登录密码 |
+| `DATABASE_URL` | 否 | `sqlite:///meal_order.db` | SQLAlchemy 数据库地址；相对 SQLite 路径位于 Flask `instance/` 目录 |
+| `SESSION_COOKIE_SECURE` | 否 | `false` | 通过公网 HTTPS 部署时设为 `true` |
+| `WECHAT_APP_ID` | 通知功能 | 无 | 微信公众号 AppID |
+| `WECHAT_APP_SECRET` | 通知功能 | 无 | 微信公众号 AppSecret |
+| `WECHAT_TEMPLATE_ID` | 通知功能 | 无 | 模板消息 ID |
+
+`.env` 已被 Git 和 Docker 构建上下文忽略，不要提交真实密码、密钥或 OpenID。
+
+### 公网部署建议
+
+- 在 Flask/Gunicorn 前使用 Nginx、Caddy 或其他 HTTPS 反向代理
+- HTTPS 正常工作后设置 `SESSION_COOKIE_SECURE=true`
+- 不要直接公开 SQLite 文件、`instance/` 目录或照片目录
+- 定期备份数据库和照片
+
+## Vue 前端开发
+
+前端源码位于 `frontend/`，结构如下：
+
+```text
+frontend/
+├─ src/
+│  ├─ pages/          # 餐桌、历史、收藏、回忆、月报、设置
+│  ├─ components/     # 顶部栏、底部导航、订单编辑器等
+│  ├─ composables/    # 共享状态与业务操作
+│  ├─ services/       # API 请求与 CSRF 处理
+│  ├─ App.vue         # 应用外壳和页面装配
+│  └─ style.css       # 全局响应式样式
+├─ scripts/           # 根据 Vite manifest 生成 Flask 模板
+└─ vite.config.js
+```
+
+需要 Node.js `20.19+` 或 `22.12+`。当前锁定 Vue `3.5.40` 和 Vite `8.2.0`。
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+`npm run build` 会：
+
+1. 清理并重新生成 `static/vue/`
+2. 输出带哈希文件名的 JS、CSS 和页面 chunk
+3. 生成 `static/vue/.vite/manifest.json`
+4. 根据 manifest 重写 `templates/app.html`
+
+修改前端后，需要同时提交源码、`static/vue/` 和 `templates/app.html`。生产环境只启动 Flask/Gunicorn，不要把 `npm run dev` 当作线上服务。
+
+## 数据库与升级
+
+默认数据库为 `instance/meal_order.db`。应用启动时会：
+
+- 创建缺失的数据表
+- 为旧成员表补充启用状态字段
+- 为旧订单项补充菜名快照字段
+- 使用现有菜单或自定义菜名回填历史快照
+
+这些兼容操作不会主动删除旧订单。尽管如此，升级前仍建议备份 SQLite 文件。
+
+主要数据包括成员、菜单、订单、订单项、收藏、用餐计划、双方确认、照片回忆和自定义寄语。
+
+## 微信模板消息
+
+模板需要提供以下字段：
+
+| 字段 | 内容 |
+| --- | --- |
+| `date` | 点餐日期 |
+| `meal_type` | 早餐、午餐或晚餐 |
+| `summary` | 按成员整理的点餐详情 |
+| `all_items` | 合并数量后的菜品清单 |
+| `tail` | 随机温馨寄语 |
+
+示例模板：
+
+```text
 🌿 今日美食播报 🌿
 ━━━━━━━━━━━━━━
 📅 日期：{{date.DATA}}
@@ -127,19 +241,59 @@ docker compose down
 
 🥘 今日全部菜单
 ━━━━━━━━━━━━━━
-> {{all_items.DATA}}
+{{all_items.DATA}}
 
 💌 温馨寄语
 ━━━━━━━━━━━━━━
-> {{tail.DATA}}
+{{tail.DATA}}
+```
+
+只有同时满足以下条件的成员才会收到通知：成员处于启用状态、打开通知开关并填写了 OpenID。
+
+## 测试与检查
+
+后端和主要业务流程使用 Python 标准库 `unittest`：
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+前端生产构建检查：
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+测试覆盖登录保护、后端校验、成员停用、菜名快照、订单编辑、未来日期、数量聚合、快捷复刻、随机推荐、共同收藏、双人确认、照片回忆、月度汇总、Vue 路由和静态构建资源。
+
+## 项目结构
+
+```text
+.
+├─ app.py                 # Flask 页面、API、安全校验与兼容迁移
+├─ models.py              # SQLAlchemy 数据模型
+├─ config.py              # 环境配置
+├─ wechat.py              # 微信 access token 与模板消息发送
+├─ frontend/              # Vue 3 源码和 Vite 构建配置
+├─ static/vue/            # 已构建的前端静态资源
+├─ static/css/login.css   # 登录页样式
+├─ templates/app.html     # Vite 构建生成的 Vue 挂载模板
+├─ templates/login.html   # Flask 登录模板
+├─ tests/                 # 自动化测试
+├─ Dockerfile             # Node + Python 多阶段镜像
+├─ compose.yaml           # 端口、环境变量与持久化卷
+└─ requirements.txt       # Python 依赖
 ```
 
 ## 技术栈
 
-- **后端**: Flask + SQLAlchemy + SQLite
-- **前端**: Vue 3 + Vite（构建产物嵌入 Flask 模板）
-- **字体**: Bangers + Comic Neue (Google Fonts)
+- 后端：Flask 3、Flask-SQLAlchemy、SQLite、Gunicorn
+- 前端：Vue 3、Vite 8、原生 Fetch API
+- 部署：Docker Compose，多阶段镜像构建
+- 外部服务：微信公众号模板消息 API
 
 ## License
 
-GPL v3
+[GNU General Public License v3.0](LICENSE)

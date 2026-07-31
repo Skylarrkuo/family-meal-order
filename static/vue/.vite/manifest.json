@@ -1,6 +1,6 @@
 {
   "src/main.js": {
-    "file": "assets/main-BrQFHdIN.js",
+    "file": "assets/main-C9pewNNW.js",
     "name": "main",
     "src": "src/main.js",
     "isEntry": true,
@@ -17,7 +17,7 @@
     ]
   },
   "src/pages/FavoritesPage.vue": {
-    "file": "assets/FavoritesPage-BaXHVq2f.js",
+    "file": "assets/FavoritesPage-2AZPjId4.js",
     "name": "FavoritesPage",
     "src": "src/pages/FavoritesPage.vue",
     "isDynamicEntry": true,
@@ -26,7 +26,7 @@
     ]
   },
   "src/pages/HistoryPage.vue": {
-    "file": "assets/HistoryPage-B7EsazWP.js",
+    "file": "assets/HistoryPage-DgbcbXwB.js",
     "name": "HistoryPage",
     "src": "src/pages/HistoryPage.vue",
     "isDynamicEntry": true,
@@ -35,7 +35,7 @@
     ]
   },
   "src/pages/MemoriesPage.vue": {
-    "file": "assets/MemoriesPage-bxmhWkY9.js",
+    "file": "assets/MemoriesPage-VMq-0PZm.js",
     "name": "MemoriesPage",
     "src": "src/pages/MemoriesPage.vue",
     "isDynamicEntry": true,
@@ -44,7 +44,7 @@
     ]
   },
   "src/pages/RecapPage.vue": {
-    "file": "assets/RecapPage-BLwQgc42.js",
+    "file": "assets/RecapPage-Ba3g1lCf.js",
     "name": "RecapPage",
     "src": "src/pages/RecapPage.vue",
     "isDynamicEntry": true,
@@ -53,7 +53,7 @@
     ]
   },
   "src/pages/SettingsPage.vue": {
-    "file": "assets/SettingsPage-Dmt4wVl3.js",
+    "file": "assets/SettingsPage-Q6eEsWoW.js",
     "name": "SettingsPage",
     "src": "src/pages/SettingsPage.vue",
     "isDynamicEntry": true,
@@ -62,7 +62,7 @@
     ]
   },
   "src/pages/TablePage.vue": {
-    "file": "assets/TablePage-Ffn4OSf6.js",
+    "file": "assets/TablePage-YM5kiqr5.js",
     "name": "TablePage",
     "src": "src/pages/TablePage.vue",
     "isDynamicEntry": true,

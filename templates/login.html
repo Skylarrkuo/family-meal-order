@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#8B5CF6">
-    <title>进入我们的餐桌</title>
+    <title>进入双人份</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,8 +18,8 @@
                 <span class="table-sign__heart">♥</span>
                 <span class="table-sign__seat table-sign__seat--right"></span>
             </div>
-            <p class="login-eyebrow">PRIVATE TABLE · FOR TWO</p>
-            <h1 id="login-title">进入我们的餐桌</h1>
+            <p class="login-eyebrow">DEUX · TWO OF US</p>
+            <h1 id="login-title">进入双人份</h1>
             <p class="login-copy">输入你们约定的密码，继续决定今天吃什么。</p>
 
             {% if error %}<div class="login-alert" role="alert">{{ error }}</div>{% endif %}
@@ -36,7 +36,7 @@
                 <input id="password" name="password" type="password" autocomplete="current-password"
                        placeholder="输入只有你们知道的密码" required {% if not configured %}disabled{% endif %}>
                 <button type="submit" class="btn-primary login-submit" {% if not configured %}disabled{% endif %}>
-                    打开餐桌
+                    一起开饭
                 </button>
             </form>
         </section>
