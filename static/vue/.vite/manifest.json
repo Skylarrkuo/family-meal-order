@@ -1,15 +1,15 @@
 {
-  "_useMealApp-CtPPSekC.js": {
-    "file": "assets/useMealApp-CtPPSekC.js",
+  "_useMealApp-DjuXfhqT.js": {
+    "file": "assets/useMealApp-DjuXfhqT.js",
     "name": "useMealApp"
   },
   "src/main.js": {
-    "file": "assets/main-B6KYZLB8.js",
+    "file": "assets/main-DLqBq2I5.js",
     "name": "main",
     "src": "src/main.js",
     "isEntry": true,
     "imports": [
-      "_useMealApp-CtPPSekC.js"
+      "_useMealApp-DjuXfhqT.js"
     ],
     "dynamicImports": [
       "src/pages/TablePage.vue",
@@ -20,66 +20,66 @@
       "src/pages/SettingsPage.vue"
     ],
     "css": [
-      "assets/main-BiHTzYT9.css"
+      "assets/main-BakRqWjS.css"
     ]
   },
   "src/pages/FavoritesPage.vue": {
-    "file": "assets/FavoritesPage-CVEAY4NL.js",
+    "file": "assets/FavoritesPage-Cei-Z6Eq.js",
     "name": "FavoritesPage",
     "src": "src/pages/FavoritesPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useMealApp-CtPPSekC.js",
+      "_useMealApp-DjuXfhqT.js",
       "src/main.js"
     ]
   },
   "src/pages/HistoryPage.vue": {
-    "file": "assets/HistoryPage-D8I2MYTV.js",
+    "file": "assets/HistoryPage-BbyDvvL7.js",
     "name": "HistoryPage",
     "src": "src/pages/HistoryPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useMealApp-CtPPSekC.js",
+      "_useMealApp-DjuXfhqT.js",
       "src/main.js"
     ]
   },
   "src/pages/MemoriesPage.vue": {
-    "file": "assets/MemoriesPage-Cuk5Sefv.js",
+    "file": "assets/MemoriesPage-Cx7so0nf.js",
     "name": "MemoriesPage",
     "src": "src/pages/MemoriesPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useMealApp-CtPPSekC.js",
+      "_useMealApp-DjuXfhqT.js",
       "src/main.js"
     ]
   },
   "src/pages/RecapPage.vue": {
-    "file": "assets/RecapPage-DItgtWnt.js",
+    "file": "assets/RecapPage-DrJ_laNF.js",
     "name": "RecapPage",
     "src": "src/pages/RecapPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useMealApp-CtPPSekC.js",
+      "_useMealApp-DjuXfhqT.js",
       "src/main.js"
     ]
   },
   "src/pages/SettingsPage.vue": {
-    "file": "assets/SettingsPage-CLnC09G6.js",
+    "file": "assets/SettingsPage-C5zWwr64.js",
     "name": "SettingsPage",
     "src": "src/pages/SettingsPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useMealApp-CtPPSekC.js",
+      "_useMealApp-DjuXfhqT.js",
       "src/main.js"
     ]
   },
   "src/pages/TablePage.vue": {
-    "file": "assets/TablePage-mNAciVmy.js",
+    "file": "assets/TablePage--obG0ck_.js",
     "name": "TablePage",
     "src": "src/pages/TablePage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useMealApp-CtPPSekC.js",
+      "_useMealApp-DjuXfhqT.js",
       "src/main.js"
     ]
   }

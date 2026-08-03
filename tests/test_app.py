@@ -11,6 +11,8 @@ from unittest.mock import patch
 os.environ['SECRET_KEY'] = 'test-secret-key-with-enough-entropy'
 os.environ['APP_PASSWORD'] = 'table-for-two'
 os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+os.environ['TWA_PACKAGE_ID'] = 'com.starin.qin.deux'
+os.environ['TWA_SHA256_CERT_FINGERPRINT'] = ''
 
 import app as application
 from models import db, FamilyMember, MenuItem, Order
@@ -70,6 +72,49 @@ class MealOrderTestCase(unittest.TestCase):
         self.assertEqual(self.client.get('/api/menu').status_code, 401)
         self.login()
         self.assertEqual(self.client.get('/').status_code, 200)
+
+    def test_pwa_resources_are_public_and_do_not_expose_private_data(self):
+        manifest_response = self.client.get('/manifest.webmanifest')
+        self.assertEqual(manifest_response.status_code, 200)
+        self.assertEqual(manifest_response.mimetype, 'application/manifest+json')
+        manifest = manifest_response.get_json()
+        self.assertEqual(manifest['name'], '双人份 · Deux')
+        self.assertEqual(manifest['start_url'], '/')
+        self.assertEqual(manifest['scope'], '/')
+        self.assertEqual(manifest['display'], 'standalone')
+        self.assertTrue(any(icon.get('purpose') == 'maskable' for icon in manifest['icons']))
+
+        worker_response = self.client.get('/sw.js')
+        self.assertEqual(worker_response.status_code, 200)
+        self.assertEqual(worker_response.headers['Service-Worker-Allowed'], '/')
+        worker = worker_response.get_data(as_text=True)
+        self.assertIn("event.request.mode === 'navigate'", worker)
+        self.assertNotIn("'/api/", worker)
+        self.assertNotIn("'/media/", worker)
+        worker_response.close()
+
+        offline_response = self.client.get('/offline')
+        self.assertEqual(offline_response.status_code, 200)
+        offline_response.close()
+        self.assertEqual(self.client.get('/.well-known/assetlinks.json').get_json(), [])
+        self.assertEqual(self.client.get('/api/menu').status_code, 401)
+
+    def test_asset_links_uses_release_signing_configuration(self):
+        original_package = application.app.config.get('TWA_PACKAGE_ID')
+        original_fingerprint = application.app.config.get('TWA_SHA256_CERT_FINGERPRINT')
+        try:
+            application.app.config.update(
+                TWA_PACKAGE_ID='com.example.deux',
+                TWA_SHA256_CERT_FINGERPRINT='aa:bb:cc',
+            )
+            statements = self.client.get('/.well-known/assetlinks.json').get_json()
+            self.assertEqual(statements[0]['target']['package_name'], 'com.example.deux')
+            self.assertEqual(statements[0]['target']['sha256_cert_fingerprints'], ['AA:BB:CC'])
+        finally:
+            application.app.config.update(
+                TWA_PACKAGE_ID=original_package,
+                TWA_SHA256_CERT_FINGERPRINT=original_fingerprint,
+            )
 
     def test_order_validation_rejects_invalid_items(self):
         self.login()
@@ -299,6 +344,9 @@ class MealOrderTestCase(unittest.TestCase):
             self.assertEqual(response.status_code, 200, path)
             self.assertIn(b'id="app"', response.data, path)
             html = response.get_data(as_text=True)
+
+        self.assertIn('rel="manifest" href="/manifest.webmanifest"', html)
+        self.assertIn('/static/pwa/register-sw.js', html)
 
         asset_paths = re.findall(r'(?:src|href)="(/static/vue/[^"]+)"', html)
         self.assertGreaterEqual(len(asset_paths), 2)

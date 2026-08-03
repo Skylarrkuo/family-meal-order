@@ -276,6 +276,20 @@ npm run build
 
 测试覆盖登录保护、后端校验、成员停用、菜名快照、订单编辑、未来日期、数量聚合、快捷复刻、随机推荐、共同收藏、双人确认、照片回忆、月度汇总、Vue 路由和静态构建资源。
 
+## Android APK（PWA + TWA）
+
+项目提供 PWA Manifest、根作用域 Service Worker、离线提示页和 Digital Asset Links 接口。Service Worker 只缓存带哈希的 Vue JS/CSS、图标和离线页，不缓存 API、照片、登录页或含 CSRF Token 的动态 HTML。
+
+公网部署时必须使用有效 HTTPS，并配置：
+
+```env
+SESSION_COOKIE_SECURE=true
+TWA_PACKAGE_ID=按自有域名倒序生成的安卓包名
+TWA_SHA256_CERT_FINGERPRINT=release-keystore的SHA-256证书指纹
+```
+
+Android 构建工作区和完整签名步骤见 [`mobile/README.md`](mobile/README.md)。由于包名、证书指纹与最终域名互相绑定，必须先部署站点并生成 release keystore，再生成签名 APK。
+
 ## 项目结构
 
 ```text
@@ -285,6 +299,7 @@ npm run build
 ├─ config.py              # 环境配置
 ├─ wechat.py              # 微信 access token 与模板消息发送
 ├─ frontend/              # Vue 3 源码和 Vite 构建配置
+├─ mobile/                # Bubblewrap / Android TWA 构建工作区
 ├─ static/vue/            # 已构建的前端静态资源
 ├─ static/css/login.css   # 登录页样式
 ├─ templates/app.html     # Vite 构建生成的 Vue 挂载模板

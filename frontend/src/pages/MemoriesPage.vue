@@ -10,6 +10,11 @@ const mealOptions = [
   { value: '午餐', label: '午餐', hint: '日间' },
   { value: '晚餐', label: '晚餐', hint: '夜晚' },
 ]
+
+function choosePhoto(event) {
+  const [photo] = event.target.files || []
+  if (photo) memoryForm.photo = photo
+}
 </script>
 
 <template>
@@ -19,7 +24,11 @@ const mealOptions = [
       <div class="memory-composer__copy"><strong>留住这一顿</strong><span>一张照片，一句话就够了。</span></div>
       <div class="form-grid"><AppDatePicker v-model="memoryForm.date" aria-label="选择回忆日期" /><AppSelect v-model="memoryForm.meal_type" :options="mealOptions" align="right" aria-label="选择回忆餐次" /></div>
       <textarea v-model="memoryForm.caption" maxlength="300" placeholder="今天这顿饭，有什么想记住的？"></textarea>
-      <label class="photo-picker"><input type="file" accept="image/jpeg,image/png,image/webp" @change="memoryForm.photo = $event.target.files[0]"><span>{{ memoryForm.photo?.name || '选择一张照片' }}</span></label>
+      <div class="photo-actions">
+        <label class="photo-picker"><input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" @click="$event.target.value = ''" @change="choosePhoto"><AppIcon name="image" /><span>拍照</span></label>
+        <label class="photo-picker"><input type="file" accept="image/jpeg,image/png,image/webp" @click="$event.target.value = ''" @change="choosePhoto"><AppIcon name="image" /><span>从相册选择</span></label>
+      </div>
+      <p v-if="memoryForm.photo" class="selected-photo">已选择：{{ memoryForm.photo.name }}</p>
       <button class="button button--pink" :disabled="saving">{{ saving ? '正在收藏…' : '收进回忆' }}</button>
     </form>
     <div class="month-control"><AppDatePicker v-model="memoryMonth" mode="month" aria-label="选择回忆月份" @change="loadMemories" /><span>{{ memories.length }} 张回忆</span></div>

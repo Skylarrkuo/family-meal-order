@@ -10,7 +10,8 @@ export async function api(url, options = {}) {
 
   const response = await fetch(url, { ...options, headers })
   if (response.status === 401) {
-    location.href = '/login'
+    const next = `${location.pathname}${location.search}${location.hash}`
+    location.href = `/login?next=${encodeURIComponent(next)}`
     throw new Error('登录状态已失效')
   }
   const data = await response.json().catch(() => ({}))

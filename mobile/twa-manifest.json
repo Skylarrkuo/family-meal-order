@@ -1,0 +1,43 @@
+{
+  "packageId": "com.starin.qin.deux",
+  "host": "dc.starin.top",
+  "name": "双人份 · Deux",
+  "launcherName": "双人份",
+  "display": "standalone",
+  "displayOverride": [],
+  "themeColor": "#7C3AED",
+  "themeColorDark": "#5B21B6",
+  "navigationColor": "#FFFDF5",
+  "navigationColorDark": "#1E293B",
+  "navigationDividerColor": "#FFFDF5",
+  "navigationDividerColorDark": "#1E293B",
+  "backgroundColor": "#FFFDF5",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://dc.starin.top/static/pwa/icon-512.png",
+  "maskableIconUrl": "https://dc.starin.top/static/pwa/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "../../family-meal-order-signing/deux-release.jks",
+    "alias": "deux"
+  },
+  "appVersionCode": 1,
+  "appVersion": "1.0.0",
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://dc.starin.top/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://dc.starin.top/",
+  "minSdkVersion": 21,
+  "orientation": "any",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

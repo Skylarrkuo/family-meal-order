@@ -24,6 +24,10 @@ if not config_has_secret:
     app.config['SECRET_KEY'] = secrets.token_hex(32)
 db.init_app(app)
 
+PUBLIC_GET_ENDPOINTS = {
+    'login', 'static', 'web_manifest', 'service_worker', 'offline_page', 'asset_links',
+}
+
 
 def ensure_schema_compatibility():
     """Add the two backwards-compatible columns needed by existing SQLite installs."""
@@ -68,6 +72,8 @@ def inject_security_context():
 
 @app.before_request
 def protect_private_app():
+    if request.method in {'GET', 'HEAD'} and request.endpoint in PUBLIC_GET_ENDPOINTS:
+        return None
     _csrf_token()
     if request.method in {'POST', 'PUT', 'PATCH', 'DELETE'}:
         supplied = request.headers.get('X-CSRF-Token') or request.form.get('csrf_token', '')
@@ -270,6 +276,74 @@ def handle_upload_too_large(error):
     if request.path.startswith('/api/'):
         return jsonify({'error': '照片太大，请选择 8 MB 以内的图片'}), 413
     return error
+
+
+# ─── Public PWA / TWA metadata ─────────────────────────────────────
+
+@app.route('/manifest.webmanifest')
+def web_manifest():
+    response = jsonify({
+        'id': '/',
+        'name': '双人份 · Deux',
+        'short_name': '双人份',
+        'description': '两个人的私人点餐与吃饭记录',
+        'lang': 'zh-CN',
+        'start_url': '/',
+        'scope': '/',
+        'display': 'standalone',
+        'display_override': ['window-controls-overlay', 'standalone'],
+        'background_color': '#FFFDF5',
+        'theme_color': '#7C3AED',
+        'icons': [
+            {'src': '/static/pwa/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
+            {'src': '/static/pwa/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
+            {
+                'src': '/static/pwa/icon-maskable-512.png',
+                'sizes': '512x512',
+                'type': 'image/png',
+                'purpose': 'maskable',
+            },
+        ],
+    })
+    response.mimetype = 'application/manifest+json'
+    response.headers['Cache-Control'] = 'public, max-age=3600'
+    return response
+
+
+@app.route('/sw.js')
+def service_worker():
+    response = send_from_directory(
+        os.path.join(app.static_folder, 'pwa'), 'sw.js', mimetype='application/javascript'
+    )
+    response.headers['Cache-Control'] = 'no-cache'
+    response.headers['Service-Worker-Allowed'] = '/'
+    return response
+
+
+@app.route('/offline')
+def offline_page():
+    response = send_from_directory(app.static_folder, 'pwa/offline.html')
+    response.headers['Cache-Control'] = 'public, max-age=3600'
+    return response
+
+
+@app.route('/.well-known/assetlinks.json')
+def asset_links():
+    package_id = app.config.get('TWA_PACKAGE_ID', '').strip()
+    fingerprint = app.config.get('TWA_SHA256_CERT_FINGERPRINT', '').strip().upper()
+    statements = []
+    if package_id and fingerprint:
+        statements.append({
+            'relation': ['delegate_permission/common.handle_all_urls'],
+            'target': {
+                'namespace': 'android_app',
+                'package_name': package_id,
+                'sha256_cert_fingerprints': [fingerprint],
+            },
+        })
+    response = jsonify(statements)
+    response.headers['Cache-Control'] = 'public, max-age=300'
+    return response
 
 
 # ─── Pages ───────────────────────────────────────────────────────────

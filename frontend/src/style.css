@@ -16,7 +16,8 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; background-color: var(--paper); background-image: radial-gradient(rgba(124,58,237,.07) 1.2px, transparent 1.2px); background-size: 24px 24px; }
+html { min-height: 100%; background: var(--paper); }
+body { margin: 0; min-width: 320px; min-height: 100vh; min-height: 100dvh; padding-top: env(safe-area-inset-top); background-color: var(--paper); background-image: radial-gradient(rgba(124,58,237,.07) 1.2px, transparent 1.2px); background-size: 24px 24px; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .55; cursor: wait; }
@@ -24,7 +25,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3, .button { font-family: 'Outfit', sans-serif; }
 
-.app-shell { min-height: 100vh; padding-bottom: 92px; }
+.app-shell { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 .app-header { height: 76px; position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 10px max(18px, calc((100vw - 1040px) / 2)); background: rgba(255,253,245,.93); border-bottom: var(--line); backdrop-filter: blur(12px); transform: translateZ(0); backface-visibility: hidden; will-change: transform, backdrop-filter; }
 .brand-lockup { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
 .brand-lockup small, .eyebrow { display: block; color: var(--purple); font: 800 10px/1 'Outfit', sans-serif; letter-spacing: 1.6px; }
@@ -205,8 +206,11 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
 .form-grid .app-select--member { width: 100%; }
 .form-grid input, .form-grid select, .memory-composer textarea, .mini-modal input, .order-editor textarea, .inline-form input { width: 100%; padding: 11px 12px; border: var(--line); border-radius: 11px; background: white; }
 .memory-composer textarea { min-height: 76px; resize: vertical; }
-.photo-picker { display: block; padding: 15px; border: 2px dashed var(--ink); border-radius: 13px; background: rgba(255,255,255,.6); text-align: center; font-weight: 800; cursor: pointer; }
+.photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.photo-picker { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px; border: 2px dashed var(--ink); border-radius: 13px; background: rgba(255,255,255,.6); text-align: center; font-weight: 800; cursor: pointer; }
+.photo-picker .app-icon { width: 20px; height: 20px; }
 .photo-picker input { display: none; }
+.selected-photo { overflow: hidden; margin: -4px 2px 0; color: var(--muted); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .month-control { display: flex; align-items: center; justify-content: space-between; margin: 18px 0; }
 .month-control .date-picker { width: min(230px, 100%); }
 .month-control .date-picker__trigger { border-radius: 999px; }
@@ -269,7 +273,7 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
 .tail-list span { font-size: 12px; font-weight: 700; }
 .tail-list > div > div { display: flex; flex: 0 0 auto; }
 
-.bottom-nav { position: fixed; z-index: 60; left: 50%; bottom: 14px; transform: translate3d(-50%,0,0); width: min(calc(100% - 24px), 570px); height: 68px; display: grid; grid-template-columns: repeat(5,1fr); padding: 6px; border: var(--line); border-radius: 24px; background: rgba(255,255,255,.94); box-shadow: 5px 5px 0 var(--ink); backdrop-filter: blur(12px); backface-visibility: hidden; will-change: transform, backdrop-filter; }
+.bottom-nav { position: fixed; z-index: 60; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translate3d(-50%,0,0); width: min(calc(100% - 24px), 570px); height: 68px; display: grid; grid-template-columns: repeat(5,1fr); padding: 6px; border: var(--line); border-radius: 24px; background: rgba(255,255,255,.94); box-shadow: 5px 5px 0 var(--ink); backdrop-filter: blur(12px); backface-visibility: hidden; will-change: transform, backdrop-filter; }
 .bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 0; border-radius: 16px; background: transparent; color: var(--muted); }
 .bottom-nav .app-icon { width: 22px; height: 22px; }
 .bottom-nav span { font-size: 9px; font-weight: 800; }
@@ -385,6 +389,7 @@ select { appearance: none; padding-right: 38px !important; background-color: whi
   .recap-numbers b { font-size: 23px; }
   .history-entry { grid-template-columns: 66px 1fr; }
   .history-entry > button { grid-column: 2; justify-self: end; }
+  .photo-actions { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

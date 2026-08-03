@@ -10,4 +10,16 @@ venv/
 dist/
 build/
 frontend/node_modules/
+mobile/node_modules/
+mobile/app-release-*.apk
+mobile/app-release-*.aab
+mobile/*.jks
+mobile/*.keystore
+mobile/android.keystore
+mobile/.bubblewrap/
+mobile/.gradle/
+mobile/.android/
+mobile/release/
+mobile/build/
+mobile/app/build/
 .claude
