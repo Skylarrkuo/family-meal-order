@@ -25,7 +25,8 @@ if not config_has_secret:
 db.init_app(app)
 
 PUBLIC_GET_ENDPOINTS = {
-    'login', 'static', 'web_manifest', 'service_worker', 'offline_page', 'asset_links',
+    'login', 'native_auth_session', 'static', 'web_manifest', 'service_worker',
+    'offline_page', 'asset_links',
 }
 
 
@@ -82,7 +83,7 @@ def protect_private_app():
                 return jsonify({'error': '页面验证已过期，请刷新后重试'}), 403
             return render_template('login.html', error='页面验证已过期，请重新登录', configured=True), 403
 
-    if request.endpoint in {'login', 'static'}:
+    if request.endpoint in {'login', 'native_auth_login', 'static'}:
         return None
     if not session.get('authenticated'):
         if request.path.startswith('/api/'):
@@ -119,6 +120,45 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for('login'))
+
+
+@app.route('/api/auth/session')
+def native_auth_session():
+    """Return the cookie/CSRF state needed by non-browser clients."""
+    return jsonify({
+        'authenticated': bool(session.get('authenticated')),
+        'csrf_token': _csrf_token(),
+    })
+
+
+@app.route('/api/auth/login', methods=['POST'])
+def native_auth_login():
+    """Authenticate the native client while retaining Flask session cookies."""
+    if not (config_has_secret and config_has_password):
+        return jsonify({'error': '请先在服务端配置 SECRET_KEY 和 APP_PASSWORD'}), 503
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': '请求数据格式不正确'}), 400
+    password = data.get('password', '')
+    if not isinstance(password, str) or not hmac.compare_digest(
+        password.encode('utf-8'), app.config['APP_PASSWORD'].encode('utf-8')
+    ):
+        return jsonify({'error': '密码不正确'}), 401
+    session.clear()
+    session['authenticated'] = True
+    session['csrf_token'] = secrets.token_urlsafe(32)
+    session.permanent = True
+    return jsonify({
+        'success': True,
+        'authenticated': True,
+        'csrf_token': session['csrf_token'],
+    })
+
+
+@app.route('/api/auth/logout', methods=['POST'])
+def native_auth_logout():
+    session.clear()
+    return jsonify({'success': True})
 
 
 class ValidationError(ValueError):
@@ -869,6 +909,31 @@ def settings_status():
         ]),
         'https_cookie': bool(app.config.get('SESSION_COOKIE_SECURE')),
         'upload_limit_mb': app.config.get('MAX_CONTENT_LENGTH', 0) // (1024 * 1024),
+    })
+
+
+@app.route('/api/mobile/config')
+def mobile_config():
+    """Versioned capabilities contract for native clients."""
+    return jsonify({
+        'api_version': 1,
+        'server_date': date.today().isoformat(),
+        'meal_types': list(MEAL_ORDER),
+        'upload': {
+            'max_bytes': app.config.get('MAX_CONTENT_LENGTH', 0),
+            'mime_types': ['image/jpeg', 'image/png', 'image/webp'],
+        },
+        'features': {
+            'orders': True,
+            'favorites': True,
+            'meal_confirmation': True,
+            'recommendations': True,
+            'history_clone': True,
+            'memories': True,
+            'monthly_recap': True,
+            'wechat_notification': True,
+            'settings_management': True,
+        },
     })
 
 

@@ -73,6 +73,53 @@ class MealOrderTestCase(unittest.TestCase):
         self.login()
         self.assertEqual(self.client.get('/').status_code, 200)
 
+    def test_native_auth_session_login_and_logout(self):
+        session_response = self.client.get('/api/auth/session')
+        self.assertEqual(session_response.status_code, 200)
+        self.assertFalse(session_response.get_json()['authenticated'])
+        csrf_token = session_response.get_json()['csrf_token']
+
+        bad_login = self.client.post(
+            '/api/auth/login',
+            headers={'X-CSRF-Token': csrf_token},
+            json={'password': 'wrong-password'},
+        )
+        self.assertEqual(bad_login.status_code, 401)
+        self.assertEqual(bad_login.get_json()['error'], '密码不正确')
+
+        login_response = self.client.post(
+            '/api/auth/login',
+            headers={'X-CSRF-Token': csrf_token},
+            json={'password': 'table-for-two'},
+        )
+        self.assertEqual(login_response.status_code, 200)
+        login_data = login_response.get_json()
+        self.assertTrue(login_data['authenticated'])
+        self.assertTrue(login_data['csrf_token'])
+        self.assertEqual(self.client.get('/api/app/bootstrap').status_code, 200)
+
+        logout_response = self.client.post(
+            '/api/auth/logout',
+            headers={'X-CSRF-Token': login_data['csrf_token']},
+        )
+        self.assertEqual(logout_response.status_code, 200)
+        self.assertEqual(self.client.get('/api/app/bootstrap').status_code, 401)
+
+    def test_native_mobile_capabilities_contract(self):
+        self.assertEqual(self.client.get('/api/mobile/config').status_code, 401)
+        self.login()
+        response = self.client.get('/api/mobile/config')
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertEqual(data['api_version'], 1)
+        self.assertEqual(data['meal_types'], ['早餐', '午餐', '晚餐'])
+        self.assertEqual(data['upload']['max_bytes'], 8 * 1024 * 1024)
+        self.assertEqual(
+            data['upload']['mime_types'],
+            ['image/jpeg', 'image/png', 'image/webp'],
+        )
+        self.assertTrue(all(data['features'].values()))
+
     def test_pwa_resources_are_public_and_do_not_expose_private_data(self):
         manifest_response = self.client.get('/manifest.webmanifest')
         self.assertEqual(manifest_response.status_code, 200)

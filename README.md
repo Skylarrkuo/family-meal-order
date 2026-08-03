@@ -290,6 +290,10 @@ TWA_SHA256_CERT_FINGERPRINT=release-keystore的SHA-256证书指纹
 
 Android 构建工作区和完整签名步骤见 [`mobile/README.md`](mobile/README.md)。由于包名、证书指纹与最终域名互相绑定，必须先部署站点并生成 release keystore，再生成签名 APK。
 
+## 原生 Android 客户端（分阶段替换 TWA）
+
+[`mobile-native/`](mobile-native/) 提供 Kotlin + Jetpack Compose 原生工程，不依赖浏览器或 WebView。已迁移登录、点餐、推荐、收藏、双人确认、通知、历史复刻、月报、照片和完整设置管理；Debug 包可与现有 TWA 并存安装。
+
 ## 项目结构
 
 ```text
@@ -300,6 +304,7 @@ Android 构建工作区和完整签名步骤见 [`mobile/README.md`](mobile/READ
 ├─ wechat.py              # 微信 access token 与模板消息发送
 ├─ frontend/              # Vue 3 源码和 Vite 构建配置
 ├─ mobile/                # Bubblewrap / Android TWA 构建工作区
+├─ mobile-native/         # Kotlin / Jetpack Compose 原生 Android 客户端
 ├─ static/vue/            # 已构建的前端静态资源
 ├─ static/css/login.css   # 登录页样式
 ├─ templates/app.html     # Vite 构建生成的 Vue 挂载模板

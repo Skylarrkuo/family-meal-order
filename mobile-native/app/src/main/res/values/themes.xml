@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.DeuxNative" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/deux_canvas</item>
+        <item name="android:navigationBarColor">@color/deux_canvas</item>
+        <item name="android:windowBackground">@color/deux_canvas</item>
+    </style>
+</resources>

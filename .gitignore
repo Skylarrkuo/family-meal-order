@@ -22,4 +22,8 @@ mobile/.android/
 mobile/release/
 mobile/build/
 mobile/app/build/
+mobile-native/.gradle/
+mobile-native/.android/
+mobile-native/local.properties
+mobile-native/app/build/
 .claude
