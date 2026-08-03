@@ -28,14 +28,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.starin.qin.deux.nativeapp.data.CustomTail
 import com.starin.qin.deux.nativeapp.data.Member
 import com.starin.qin.deux.nativeapp.data.MenuDish
 import com.starin.qin.deux.nativeapp.ui.theme.Line
+import com.starin.qin.deux.nativeapp.ui.theme.Ink
+import com.starin.qin.deux.nativeapp.ui.theme.Mint
 import com.starin.qin.deux.nativeapp.ui.theme.Mist
 import com.starin.qin.deux.nativeapp.ui.theme.MutedInk
+import com.starin.qin.deux.nativeapp.ui.theme.Rose
 import com.starin.qin.deux.nativeapp.ui.theme.Sun
 import com.starin.qin.deux.nativeapp.ui.theme.Violet
 
@@ -50,18 +54,16 @@ fun SettingsScreen(state: DeuxUiState, viewModel: DeuxViewModel) {
     val bootstrap = state.bootstrap ?: return
 
     LazyColumn(
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 14.dp, top = 22.dp, end = 14.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            Text("TABLE SETTINGS", style = MaterialTheme.typography.labelMedium, color = Violet)
-            Text("餐桌设置", style = MaterialTheme.typography.headlineMedium)
-            Text("座位、菜单和通知寄语都在这里整理。", color = MutedInk)
+            PageHeading("TABLE SETTINGS", "餐桌设置", "座位、菜单和通知寄语都在这里整理。")
         }
         item {
             val ready = state.settingsStatus?.wechatConfigured == true
-            Card(colors = CardDefaults.cardColors(containerColor = if (ready) Sun.copy(alpha = 0.28f) else Mist), shape = RoundedCornerShape(20.dp)) {
-                Column(Modifier.padding(16.dp)) {
+            HardShadowCard(background = if (ready) Color(0xFFD1FAE5) else Sun, shadow = Ink, shape = RoundedCornerShape(18.dp), contentPadding = 16.dp) {
+                Column {
                     Text(if (ready) "微信通知已就绪" else "微信通知尚未配置", fontWeight = FontWeight.Bold)
                     Text(if (ready) "可以从餐桌按餐次发送通知。" else "在服务端环境变量中补齐微信公众号配置。", color = MutedInk)
                     Text("HTTPS Cookie：${if (state.settingsStatus?.httpsCookie == true) "安全" else "未启用"} · 上传上限 ${state.settingsStatus?.uploadLimitMb ?: 8} MB", color = MutedInk)
@@ -72,7 +74,7 @@ fun SettingsScreen(state: DeuxUiState, viewModel: DeuxViewModel) {
             SettingsSectionHeader("座位与通知", "添加成员") { addMember = true }
         }
         items(bootstrap.members, key = { "member-${it.id}" }) { member ->
-            Card(border = BorderStroke(1.dp, Line), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(border = BorderStroke(1.5.dp, Ink), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC))) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(member.name, fontWeight = FontWeight.Bold)
@@ -86,7 +88,7 @@ fun SettingsScreen(state: DeuxUiState, viewModel: DeuxViewModel) {
         }
         item { SettingsSectionHeader("菜单", "添加菜品") { addDish = true } }
         items(bootstrap.menu, key = { "dish-${it.id}" }) { dish ->
-            Card(border = BorderStroke(1.dp, Line), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(border = BorderStroke(1.5.dp, Ink), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC))) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(dish.name, fontWeight = FontWeight.Bold)
@@ -100,7 +102,7 @@ fun SettingsScreen(state: DeuxUiState, viewModel: DeuxViewModel) {
         item { SettingsSectionHeader("温馨寄语", "添加寄语") { addTail = true } }
         if (state.tails.isEmpty()) item { EmptyInvitation("还没有自定义寄语，通知会使用内置文案。") }
         items(state.tails, key = { "tail-${it.id}" }) { tail ->
-            Card(border = BorderStroke(1.dp, Line), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(border = BorderStroke(1.5.dp, Ink), shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Rose.copy(alpha = 0.12f))) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("♥ ${tail.content}", modifier = Modifier.weight(1f))
                     Switch(checked = tail.enabled, onCheckedChange = { viewModel.toggleTail(tail) })
@@ -110,7 +112,7 @@ fun SettingsScreen(state: DeuxUiState, viewModel: DeuxViewModel) {
         }
         item {
             Spacer(Modifier.height(6.dp))
-            OutlinedButton(onClick = viewModel::logout, modifier = Modifier.fillMaxWidth()) { Text("退出登录", color = MaterialTheme.colorScheme.error) }
+            OutlinedButton(onClick = viewModel::logout, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(999.dp), border = BorderStroke(2.dp, Ink)) { Text("退出登录", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.ExtraBold) }
         }
     }
 
@@ -137,10 +139,7 @@ fun SettingsScreen(state: DeuxUiState, viewModel: DeuxViewModel) {
 
 @Composable
 private fun SettingsSectionHeader(title: String, action: String, onAction: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-        Button(onClick = onAction) { Text(action) }
-    }
+    SettingsHeader(title, action, onAction)
 }
 
 @Composable
@@ -149,9 +148,12 @@ private fun TextInputDialog(title: String, label: String, onDismiss: () -> Unit,
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { OutlinedTextField(value, { value = it }, label = { Text(label) }, modifier = Modifier.fillMaxWidth()) },
+        text = { OutlinedTextField(value, { value = it }, label = { Text(label) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp), colors = DeuxFieldColors) },
         confirmButton = { Button(onClick = { onSave(value.trim()) }, enabled = value.isNotBlank()) { Text("保存") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        shape = RoundedCornerShape(24.dp),
+        containerColor = com.starin.qin.deux.nativeapp.ui.theme.Canvas,
+        tonalElevation = 0.dp,
     )
 }
 
@@ -165,13 +167,16 @@ private fun MemberEditorDialog(member: Member, onDismiss: () -> Unit, onSave: (M
         title = { Text("编辑成员") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("昵称") })
-                OutlinedTextField(openId, { openId = it }, label = { Text("微信 OpenID（可选）") })
+                OutlinedTextField(name, { name = it }, label = { Text("昵称") }, shape = RoundedCornerShape(13.dp), colors = DeuxFieldColors)
+                OutlinedTextField(openId, { openId = it }, label = { Text("微信 OpenID（可选）") }, shape = RoundedCornerShape(13.dp), colors = DeuxFieldColors)
                 Row(verticalAlignment = Alignment.CenterVertically) { Text("接收通知", Modifier.weight(1f)); Switch(notify, { notify = it }) }
             }
         },
         confirmButton = { Button(onClick = { onSave(member.copy(name = name.trim(), wechatOpenId = openId.trim(), notify = notify)) }, enabled = name.isNotBlank()) { Text("保存") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        shape = RoundedCornerShape(24.dp),
+        containerColor = com.starin.qin.deux.nativeapp.ui.theme.Canvas,
+        tonalElevation = 0.dp,
     )
 }
 
@@ -185,12 +190,15 @@ private fun DishEditorDialog(dish: MenuDish?, onDismiss: () -> Unit, onSave: (St
         title = { Text(if (dish == null) "添加菜品" else "编辑菜品") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("菜名") })
-                OutlinedTextField(category, { category = it }, label = { Text("分类") })
-                OutlinedTextField(description, { description = it }, label = { Text("描述（可选）") })
+                OutlinedTextField(name, { name = it }, label = { Text("菜名") }, shape = RoundedCornerShape(13.dp), colors = DeuxFieldColors)
+                OutlinedTextField(category, { category = it }, label = { Text("分类") }, shape = RoundedCornerShape(13.dp), colors = DeuxFieldColors)
+                OutlinedTextField(description, { description = it }, label = { Text("描述（可选）") }, shape = RoundedCornerShape(13.dp), colors = DeuxFieldColors)
             }
         },
         confirmButton = { Button(onClick = { onSave(name.trim(), category.trim(), description.trim()) }, enabled = name.isNotBlank() && category.isNotBlank()) { Text("保存") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        shape = RoundedCornerShape(24.dp),
+        containerColor = com.starin.qin.deux.nativeapp.ui.theme.Canvas,
+        tonalElevation = 0.dp,
     )
 }

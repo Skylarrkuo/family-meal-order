@@ -10,13 +10,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 val Canvas = Color(0xFFFFFDF5)
-val Ink = Color(0xFF172033)
-val MutedInk = Color(0xFF68758B)
+val Ink = Color(0xFF1E293B)
+val MutedInk = Color(0xFF64748B)
 val Violet = Color(0xFF7C3AED)
-val Rose = Color(0xFFEC62AF)
-val Sun = Color(0xFFFFC12E)
-val Mist = Color(0xFFF2EDFF)
-val Line = Color(0xFFD9D4E5)
+val Rose = Color(0xFFF472B6)
+val Sun = Color(0xFFFBBF24)
+val Mint = Color(0xFF34D399)
+val Mist = Color(0xFFEDE9FE)
+val Line = Color(0xFFCBD5E1)
 
 private val DeuxColors = lightColorScheme(
     primary = Violet,
@@ -39,21 +40,24 @@ fun DeuxTheme(content: @Composable () -> Unit) {
         colorScheme = DeuxColors,
         typography = androidx.compose.material3.Typography(
             displaySmall = TextStyle(
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.Bold,
-                fontSize = 38.sp,
-                lineHeight = 44.sp,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 36.sp,
+                lineHeight = 42.sp,
+                letterSpacing = (-0.8).sp,
             ),
             headlineMedium = TextStyle(
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
-                lineHeight = 34.sp,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 27.sp,
+                lineHeight = 33.sp,
+                letterSpacing = (-0.4).sp,
             ),
             titleLarge = TextStyle(
                 fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 fontSize = 20.sp,
+                lineHeight = 25.sp,
             ),
             bodyLarge = TextStyle(
                 fontFamily = FontFamily.SansSerif,
@@ -61,10 +65,10 @@ fun DeuxTheme(content: @Composable () -> Unit) {
                 lineHeight = 24.sp,
             ),
             labelMedium = TextStyle(
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.2.sp,
+                fontFamily = FontFamily.SansSerif,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 10.sp,
+                letterSpacing = 1.5.sp,
             ),
         ),
         content = content,

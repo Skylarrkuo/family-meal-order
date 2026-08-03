@@ -61,7 +61,7 @@ import com.starin.qin.deux.nativeapp.ui.theme.Violet
 import java.time.LocalDate
 
 @Composable
-fun TableScreen(state: DeuxUiState, viewModel: DeuxViewModel) {
+fun TableScreen(state: DeuxUiState, viewModel: DeuxViewModel, onOpenHistory: () -> Unit) {
     val bootstrap = state.bootstrap ?: return
     var editorMeal by remember { mutableStateOf<String?>(null) }
     var editingOrder by remember { mutableStateOf<MealOrder?>(null) }
@@ -70,11 +70,11 @@ fun TableScreen(state: DeuxUiState, viewModel: DeuxViewModel) {
     var deleteOrder by remember { mutableStateOf<MealOrder?>(null) }
 
     LazyColumn(
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 14.dp, top = 18.dp, end = 14.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         item {
-            DateMemberHeader(state, viewModel)
+            DateMemberHeader(state, viewModel, onOpenHistory)
         }
         item {
             InspirationCard(
@@ -131,51 +131,45 @@ fun TableScreen(state: DeuxUiState, viewModel: DeuxViewModel) {
 }
 
 @Composable
-private fun DateMemberHeader(state: DeuxUiState, viewModel: DeuxViewModel) {
-    val members = state.bootstrap?.members?.filter { it.active }.orEmpty()
-    var memberMenu by remember { mutableStateOf(false) }
-    val selected = members.find { it.id == state.currentMemberId }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        DoubleRingMark(Modifier.size(62.dp))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(if (state.selectedDate == state.config?.serverDate) "今天" else "计划日", style = MaterialTheme.typography.labelMedium, color = Violet)
-            Text(state.selectedDate, style = MaterialTheme.typography.headlineMedium, color = Ink)
-        }
-        Box {
-            OutlinedButton(onClick = { memberMenu = true }) { Text(selected?.name ?: "我是谁") }
-            DropdownMenu(expanded = memberMenu, onDismissRequest = { memberMenu = false }) {
-                members.forEach { member ->
-                    DropdownMenuItem(
-                        text = { Text(member.name) },
-                        onClick = { viewModel.selectMember(member.id); memberMenu = false },
-                    )
+private fun DateMemberHeader(state: DeuxUiState, viewModel: DeuxViewModel, onOpenHistory: () -> Unit) {
+    val isToday = state.selectedDate == state.config?.serverDate
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = { viewModel.shiftDate(-1) }, shape = CircleShape, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.size(44.dp), border = BorderStroke(2.dp, Ink)) { Text("‹", style = MaterialTheme.typography.titleLarge) }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(if (isToday) "今天" else "计划日", style = MaterialTheme.typography.labelMedium, color = Violet)
+                Text(state.selectedDate, style = MaterialTheme.typography.headlineMedium, color = Ink)
+                if (!isToday) {
+                    TextButton(onClick = { viewModel.selectDate(state.config?.serverDate ?: LocalDate.now().toString()) }) { Text("回到今天", fontWeight = FontWeight.ExtraBold) }
                 }
             }
+            OutlinedButton(onClick = { viewModel.shiftDate(1) }, shape = CircleShape, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.size(44.dp), border = BorderStroke(2.dp, Ink)) { Text("›", style = MaterialTheme.typography.titleLarge) }
         }
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        TextButton(onClick = { viewModel.shiftDate(-1) }) { Text("← 前一天") }
-        TextButton(onClick = { viewModel.selectDate(state.config?.serverDate ?: LocalDate.now().toString()) }) { Text("回到今天") }
-        TextButton(onClick = { viewModel.shiftDate(1) }) { Text("后一天 →") }
+        TextButton(onClick = onOpenHistory) { Text("翻翻以前吃过什么 →", fontWeight = FontWeight.ExtraBold) }
     }
 }
 
 @Composable
 private fun InspirationCard(state: DeuxUiState, onRecommend: () -> Unit, onUse: () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = Ink), shape = RoundedCornerShape(26.dp)) {
-        Column(Modifier.padding(20.dp)) {
-            Text("今晚灵感", style = MaterialTheme.typography.labelMedium, color = Sun)
-            Text("别纠结，交给餐桌", style = MaterialTheme.typography.titleLarge, color = Color.White)
-            Text("偏爱共同收藏，也会避开最近常吃的菜。", color = Color.White.copy(alpha = 0.72f))
+    HardShadowCard(
+        modifier = Modifier.fillMaxWidth(),
+        background = Sun,
+        shadow = Ink,
+        shape = RoundedCornerShape(26.dp),
+        contentPadding = 20.dp,
+    ) {
+        Column {
+            Text("今晚灵感", style = MaterialTheme.typography.labelMedium, color = Violet)
+            Text("别纠结，交给餐桌", style = MaterialTheme.typography.titleLarge, color = Ink)
+            Text("偏爱共同收藏，也会避开最近常吃的菜。", color = Ink.copy(alpha = 0.75f))
             Spacer(Modifier.height(14.dp))
             if (state.recommendations.isNotEmpty()) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     state.recommendations.forEach { item ->
-                        Card(colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.12f))) {
+                        Card(colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.5.dp, Ink), shape = RoundedCornerShape(10.dp)) {
                             Column(Modifier.padding(12.dp)) {
-                                Text(item.name, color = Color.White, fontWeight = FontWeight.Bold)
-                                Text(if (item.recentlyEaten) "最近吃过" else "久违了", color = Sun)
+                                Text(item.name, color = Ink, fontWeight = FontWeight.Bold)
+                                Text(if (item.recentlyEaten) "最近吃过" else "久违了", color = MutedInk)
                             }
                         }
                     }
@@ -183,8 +177,8 @@ private fun InspirationCard(state: DeuxUiState, onRecommend: () -> Unit, onUse: 
                 Spacer(Modifier.height(10.dp))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = onRecommend) { Text(if (state.recommendations.isEmpty()) "帮我们选" else "换一组") }
-                if (state.recommendations.isNotEmpty()) OutlinedButton(onClick = onUse) { Text("就吃这组", color = Color.White) }
+                DeuxPrimaryButton(if (state.recommendations.isEmpty()) "帮我们选" else "换一组", onRecommend, color = Ink)
+                if (state.recommendations.isNotEmpty()) DeuxPrimaryButton("就吃这组", onUse, color = Rose)
             }
         }
     }
@@ -203,10 +197,11 @@ private fun MealBoard(
 ) {
     val plan = state.bootstrap?.plans?.find { it.mealType == meal.mealType }
     val members = state.bootstrap?.members?.filter { it.active }.orEmpty()
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    HardShadowCard(
+        background = Color.White,
+        shadow = when (meal.mealType) { "早餐" -> Sun; "晚餐" -> Rose; else -> Violet },
         shape = RoundedCornerShape(26.dp),
-        border = BorderStroke(1.dp, Line),
+        contentPadding = 0.dp,
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -216,23 +211,28 @@ private fun MealBoard(
                     Text(meal.mealType, style = MaterialTheme.typography.titleLarge)
                     Text(if (meal.orders.isEmpty()) "还没有人点餐" else "${meal.orders.size} 份心愿", color = MutedInk)
                 }
-                Button(onClick = onNewOrder) { Text("＋ 点餐") }
+                DeuxPrimaryButton("＋ 点餐", onNewOrder)
             }
             if (meal.items.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    meal.items.forEach { Text("${it.name} ×${it.quantity}", modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Mist).padding(horizontal = 10.dp, vertical = 6.dp)) }
+                Column(Modifier.fillMaxWidth().background(Mist.copy(alpha = 0.75f), RoundedCornerShape(14.dp)).padding(12.dp)) {
+                    Text("合起来要准备", style = MaterialTheme.typography.labelMedium, color = Violet, modifier = Modifier.padding(bottom = 7.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        meal.items.forEach { TicketChip("${it.name} ×${it.quantity}") }
+                    }
                 }
             }
             meal.orders.forEach { order ->
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFDF7)), border = BorderStroke(1.5.dp, Ink), shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.padding(14.dp)) {
                         Row {
                             Text(order.member, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            Text(when (order.status) { "sent" -> "已通知"; "partial" -> "部分通知"; else -> "待通知" }, color = Violet)
+                            TicketChip(when (order.status) { "sent" -> "已通知"; "partial" -> "部分通知"; else -> "待通知" }, background = if (order.status == "sent") com.starin.qin.deux.nativeapp.ui.theme.Mint else Sun)
                         }
-                        Text(order.items.joinToString(" · ") { "${it.name}${if (it.quantity > 1) "×${it.quantity}" else ""}" })
+                        FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            order.items.forEach { TicketChip("${it.name}${if (it.quantity > 1) " ×${it.quantity}" else ""}", background = Mist) }
+                        }
                         if (order.note.isNotBlank()) Text("“${order.note}”", color = MutedInk)
-                        Row {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { onEdit(order) }) { Text("编辑") }
                             TextButton(onClick = { onClone(order) }) { Text("复刻") }
                             TextButton(onClick = { onDelete(order) }) { Text("删除", color = MaterialTheme.colorScheme.error) }
@@ -241,22 +241,19 @@ private fun MealBoard(
                 }
             }
             if (meal.orders.isNotEmpty()) {
-                Card(colors = CardDefaults.cardColors(containerColor = if (plan?.status == "confirmed") Sun.copy(alpha = 0.28f) else Mist)) {
+                Card(colors = CardDefaults.cardColors(containerColor = if (plan?.status == "confirmed") Color(0xFFD1FAE5) else Color(0xFFF8FAFC)), border = BorderStroke(1.5.dp, Ink), shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(if (plan?.status == "confirmed") "这顿饭，说定了" else "等两个人都点头", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                 members.forEach { member ->
-                                    Box(
-                                        Modifier.size(30.dp).clip(CircleShape).background(if (member.id in plan?.confirmedMemberIds.orEmpty()) Violet else Line),
-                                        contentAlignment = Alignment.Center,
-                                    ) { Text(member.name.take(1), color = Color.White) }
+                                    AvatarStamp(member.name, member.id in plan?.confirmedMemberIds.orEmpty())
                                 }
                             }
                         }
-                        Row {
-                            TextButton(onClick = onConfirm) { Text(if (state.currentMemberId in plan?.confirmedMemberIds.orEmpty()) "撤回确认" else "我确认") }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                             TextButton(onClick = onNotify) { Text("发微信通知") }
+                            DeuxPrimaryButton(if (state.currentMemberId in plan?.confirmedMemberIds.orEmpty()) "撤回确认" else "我确认", onConfirm, color = if (plan?.status == "confirmed") Ink else Violet)
                         }
                     }
                 }
@@ -336,6 +333,9 @@ private fun OrderEditorDialog(
             ) { Text("保存点餐") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        shape = RoundedCornerShape(26.dp),
+        containerColor = com.starin.qin.deux.nativeapp.ui.theme.Canvas,
+        tonalElevation = 0.dp,
     )
 }
 
@@ -348,6 +348,9 @@ fun CloneOrderDialog(order: MealOrder, onDismiss: () -> Unit, onClone: (String) 
         text = { OutlinedTextField(target, { target = it }, label = { Text("目标日期 YYYY-MM-DD") }) },
         confirmButton = { Button(onClick = { if (runCatching { LocalDate.parse(target) }.isSuccess) onClone(target) }) { Text("复刻") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        shape = RoundedCornerShape(24.dp),
+        containerColor = com.starin.qin.deux.nativeapp.ui.theme.Canvas,
+        tonalElevation = 0.dp,
     )
 }
 
@@ -365,5 +368,8 @@ fun ConfirmDialog(
         text = { Text(message) },
         confirmButton = { Button(onClick = onConfirm) { Text(confirmLabel) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        shape = RoundedCornerShape(24.dp),
+        containerColor = com.starin.qin.deux.nativeapp.ui.theme.Canvas,
+        tonalElevation = 0.dp,
     )
 }
